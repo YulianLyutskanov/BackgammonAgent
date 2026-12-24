@@ -1,0 +1,18 @@
+# third-party course materials and personal data
+materials/
+# homework solutions, kept local so nobody copies them
+reference/
+# working notes
+docs/
+# signed report with the faculty number
+report/*signed*
+
+build/
+.vs/
+.vscode/
+*.exe
+*.o
+ml/venv/
+__pycache__/
+# self-play data is large and can be generated again from the seed
+data/
