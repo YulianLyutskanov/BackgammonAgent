@@ -1,6 +1,6 @@
 // Connects the buttons and the clicks on the board with the game.
 
-const PAUSE = 600; // milliseconds between the steps of the computer, so that people can follow
+const PAUSE = 1000; // milliseconds between the steps of the computer, so that people can follow
 const COLORS = ["White", "Black"];
 const COMPUTER_NAMES = ["Random player", "Alpha Yuli, depth 1", "Alpha Yuli, depth 2"]; // by depth
 
