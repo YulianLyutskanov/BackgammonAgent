@@ -73,8 +73,9 @@ document.addEventListener("keydown", event => {
 
 document.getElementById("flip").addEventListener("click", () => {
 	flipBoard();
-	svg.before(document.getElementById("player" + (1 - bottomPlayer)));
-	svg.after(document.getElementById("player" + bottomPlayer));
+	const turn = document.getElementById("turn");
+	turn.before(document.getElementById("player" + (1 - bottomPlayer)));
+	turn.after(document.getElementById("player" + bottomPlayer));
 	draw();
 });
 document.getElementById("newGame").addEventListener("click", () => {

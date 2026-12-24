@@ -8,22 +8,23 @@
 </head>
 <body>
 	<main>
-		<header>
-			<h1>Backgammon</h1>
-			<button id="flip">Flip board</button>
-			<button id="newGame">New game</button>
-		</header>
-
-		<section class="player" id="player1"><span class="chip player1"></span>Black</section>
 		<svg id="board" role="img" aria-label="Backgammon board"></svg>
-		<section class="player" id="player0"><span class="chip player0"></span>White</section>
 
-		<nav>
-			<p id="status" aria-live="polite"></p>
-			<button id="undo">Undo</button>
-			<button id="roll" class="main">Roll dice</button>
-			<button id="endTurn" class="main">End turn</button>
-		</nav>
+		<aside>
+			<h1>Backgammon</h1>
+			<section class="player" id="player1"><span class="chip player1"></span>Black</section>
+			<nav id="turn">
+				<p id="status" aria-live="polite"></p>
+				<button id="roll" class="main">Roll dice</button>
+				<button id="endTurn" class="main">End turn</button>
+				<button id="undo">Undo</button>
+			</nav>
+			<section class="player" id="player0"><span class="chip player0"></span>White</section>
+			<nav>
+				<button id="flip">Flip board</button>
+				<button id="newGame">New game</button>
+			</nav>
+		</aside>
 	</main>
 
 	<dialog id="firstPlayer">
