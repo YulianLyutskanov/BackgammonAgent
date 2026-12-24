@@ -11,3 +11,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra)
 
 add_library(core core/Position.cpp)
+
+enable_testing()
+add_executable(PositionTests tests/PositionTests.cpp)
+target_link_libraries(PositionTests core)
+add_test(NAME PositionTests COMMAND PositionTests)
