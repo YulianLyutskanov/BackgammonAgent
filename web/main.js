@@ -62,6 +62,15 @@ undoButton.addEventListener("click", () => act(undo));
 rollButton.addEventListener("click", () => act(roll));
 endTurnButton.addEventListener("click", () => act(endTurn));
 
+// Space presses whichever of "Roll dice" and "End turn" is shown. If it is disabled, nothing happens.
+document.addEventListener("keydown", event => {
+	if (event.code !== "Space" || firstPlayerDialog.open)
+		return;
+	event.preventDefault(); // otherwise Space would press the last clicked button, for example Undo
+	if (!event.repeat)
+		(rollButton.hidden ? endTurnButton : rollButton).click();
+});
+
 document.getElementById("flip").addEventListener("click", () => {
 	flipBoard();
 	svg.before(document.getElementById("player" + (1 - bottomPlayer)));
