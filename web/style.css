@@ -1,0 +1,171 @@
+/* All colors are here, so another theme only has to change these values. */
+:root {
+	--page: #ece9e2;
+	--ink: #2b2622;
+	--muted: #6f665d;
+	--frame: #4a3026;
+	--felt: #2f5d58;
+	--tray: #3a251d;
+	--point-odd: #d8c39c;
+	--point-even: #a9523b;
+	--white: #ffffff;
+	--white-edge: #a8a8a8;
+	--black: #141414;
+	--black-edge: #808080;
+	--accent: #a9523b;
+	--highlight: #ffc933;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--page);
+	color: var(--ink);
+	font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+main {
+	/* The board is 1.36 times wider than high, so limiting the width keeps the buttons on the screen. */
+	max-width: clamp(340px, (100vh - 235px) * 1.36, 900px);
+	margin: 0 auto;
+	padding: 16px;
+	display: grid;
+	gap: 10px;
+}
+
+header, nav, .player {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+h1 {
+	margin: 0 auto 0 0;
+	font-size: 1.4rem;
+}
+
+button {
+	font: inherit;
+	padding: 8px 14px;
+	border: 1px solid var(--muted);
+	border-radius: 8px;
+	background: transparent;
+	color: var(--ink);
+}
+
+nav {
+	justify-content: flex-end;
+}
+
+button:not(:disabled) {
+	cursor: pointer;
+}
+
+button:focus-visible {
+	outline: 3px solid var(--highlight);
+}
+
+button.main {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+}
+
+button:disabled {
+	opacity: 0.5;
+}
+
+.player {
+	padding: 6px 12px;
+	border-left: 4px solid transparent;
+}
+
+.player.current {
+	border-left-color: var(--accent);
+}
+
+#status {
+	margin: 0 auto 0 0;
+	font-size: 1.1rem;
+}
+
+dialog {
+	border: none;
+	border-radius: 12px;
+	padding: 24px;
+	background: var(--page);
+	color: var(--ink);
+}
+
+dialog::backdrop {
+	background: rgb(0 0 0 / 0.5);
+}
+
+dialog h2 {
+	margin: 0 0 16px;
+	font-size: 1.2rem;
+}
+
+dialog form {
+	display: flex;
+	gap: 10px;
+}
+
+.chip {
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	border: 2px solid;
+}
+
+.chip.player0 {
+	background: var(--white);
+	border-color: var(--white-edge);
+}
+
+.chip.player1 {
+	background: var(--black);
+	border-color: var(--black-edge);
+}
+
+/* The board */
+#board {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.frame { fill: var(--frame); }
+.felt { fill: var(--felt); }
+.tray { fill: var(--tray); }
+.point.odd { fill: var(--point-odd); }
+.point.even { fill: var(--point-even); }
+.point.target, .tray.target { fill: var(--highlight); }
+
+.checker { stroke-width: 2; }
+.checker.player0, .die.player0 { fill: var(--white); stroke: var(--white-edge); }
+.checker.player1, .die.player1 { fill: var(--black); stroke: var(--black-edge); }
+.checker.selected { stroke: var(--highlight); stroke-width: 4; }
+.used { opacity: 0.35; }
+.area { fill: transparent; }
+.ring { fill: none; stroke-width: 1.5; }
+.ring.player0 { stroke: var(--white-edge); }
+.ring.player1 { stroke: var(--black-edge); }
+.dot.player0 { fill: var(--black); }
+.dot.player1 { fill: var(--white); }
+
+#board text {
+	text-anchor: middle;
+	font-family: inherit;
+}
+
+.count {
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.count.player0 { fill: var(--black); }
+.count.player1 { fill: var(--white); }

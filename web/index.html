@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Backgammon</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<main>
+		<header>
+			<h1>Backgammon</h1>
+			<button id="flip">Flip board</button>
+			<button id="newGame">New game</button>
+		</header>
+
+		<section class="player" id="player1"><span class="chip player1"></span>Black</section>
+		<svg id="board" role="img" aria-label="Backgammon board"></svg>
+		<section class="player" id="player0"><span class="chip player0"></span>White</section>
+
+		<nav>
+			<p id="status" aria-live="polite"></p>
+			<button id="undo">Undo</button>
+			<button id="roll" class="main">Roll dice</button>
+			<button id="endTurn" class="main">End turn</button>
+		</nav>
+	</main>
+
+	<dialog id="firstPlayer">
+		<h2>Who goes first?</h2>
+		<form method="dialog">
+			<button value="0">White</button>
+			<button value="1">Black</button>
+			<button value="random">Random</button>
+		</form>
+	</dialog>
+
+	<script src="engine.js"></script>
+	<script src="game.js"></script>
+	<script src="board.js"></script>
+	<script src="main.js"></script>
+</body>
+</html>

@@ -20,3 +20,8 @@ add_test(NAME PositionTests COMMAND PositionTests)
 add_executable(GameTests tests/GameTests.cpp)
 target_link_libraries(GameTests core)
 add_test(NAME GameTests COMMAND GameTests)
+
+# The page itself is built with Emscripten (see README.md), here only its C++ part is tested.
+add_executable(WebGameTests tests/WebGameTests.cpp web/WebGame.cpp)
+target_link_libraries(WebGameTests core)
+add_test(NAME WebGameTests COMMAND WebGameTests)

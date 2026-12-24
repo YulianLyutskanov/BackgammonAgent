@@ -8,6 +8,8 @@ docs/
 report/*signed*
 
 build/
+# our C++ compiled for the browser, see README.md
+web/engine.js
 .vs/
 .vscode/
 *.exe

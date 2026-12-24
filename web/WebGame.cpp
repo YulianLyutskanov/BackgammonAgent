@@ -1,0 +1,140 @@
+#include "WebGame.h"
+#include <algorithm>
+using namespace std;
+
+static uint8_t destination(uint8_t from, uint8_t die) {
+	return from > die ? from - die : FINISHED_INDEX;
+}
+
+static bool isLegalTurn(const Game& game, const Position& position) {
+	for (const Turn& turn : game.getLegalTurns()) {
+		if (turn.position == position)
+			return true;
+	}
+	return false;
+}
+
+WebGame::WebGame(int firstPlayer, unsigned seed, const Position& start) : game(firstPlayer, start), rng(seed) {
+	startTurn();
+}
+
+void WebGame::startTurn() {
+	Step first;
+	first.position = game.getPosition();
+	if (game.isRolled()) {
+		first.diceLeft = { game.getDie1(), game.getDie2() };
+		if (game.getDie1() == game.getDie2())
+			first.diceLeft.assign(4, game.getDie1());
+	}
+	steps = { first };
+}
+
+bool WebGame::roll() {
+	if (!game.roll(rng))
+		return false;
+	startTurn();
+	return true;
+}
+
+bool WebGame::setDice(int die1, int die2) {
+	if (!game.setDice(die1, die2))
+		return false;
+	startTurn();
+	return true;
+}
+
+// A single move is allowed only if the turn can still be finished legally after it.
+// This is how "play as many dice as possible" works for a person who moves checker by checker.
+bool WebGame::canBecomeLegalTurn(const Step& step) const {
+	if (isLegalTurn(game, step.position))
+		return true;
+	for (uint8_t die : step.diceLeft) {
+		for (uint8_t from = 1; from <= HIT_INDEX; from++) {
+			Step next;
+			if (tryMove(step, from, die, next))
+				return true;
+		}
+	}
+	return false;
+}
+
+// Plays one die from the given step. Returns false if the move is forbidden.
+bool WebGame::tryMove(const Step& step, uint8_t from, uint8_t die, Step& result) const {
+	result = step;
+	if (!result.position.move(game.getCurrentPlayer(), from, die))
+		return false;
+	result.diceLeft.erase(find(result.diceLeft.begin(), result.diceLeft.end(), die));
+	return canBecomeLegalTurn(result);
+}
+
+bool WebGame::move(int from, int to) {
+	vector<uint8_t> dice = steps.back().diceLeft;
+	sort(dice.begin(), dice.end()); // when two dice can take the same checker off, the smaller one is enough
+	for (uint8_t die : dice) {
+		Step next;
+		if (from >= 1 && from <= HIT_INDEX && destination(from, die) == to && tryMove(steps.back(), from, die, next)) {
+			steps.push_back(next);
+			if (next.position.hasWon(game.getCurrentPlayer()))
+				endTurn(); // nothing is left to think about
+			return true;
+		}
+	}
+	return false;
+}
+
+bool WebGame::undo() {
+	if (steps.size() == 1)
+		return false;
+	steps.pop_back();
+	return true;
+}
+
+bool WebGame::canEndTurn() const {
+	return isLegalTurn(game, steps.back().position);
+}
+
+bool WebGame::endTurn() {
+	if (!game.play(steps.back().position))
+		return false;
+	startTurn();
+	return true;
+}
+
+const Position& WebGame::getPosition() const {
+	return steps.back().position;
+}
+
+static string toJson(const vector<int>& numbers) {
+	string text;
+	for (int number : numbers)
+		text += (text.empty() ? "" : ",") + to_string(number);
+	return "[" + text + "]";
+}
+
+static string toJson(bool value) {
+	return value ? "true" : "false";
+}
+
+string WebGame::getState() const {
+	const Step& now = steps.back();
+	string moves;
+	for (uint8_t from = 1; from <= HIT_INDEX; from++) {
+		for (uint8_t die : now.diceLeft) {
+			Step next;
+			if (tryMove(now, from, die, next))
+				moves += (moves.empty() ? "" : ",") + toJson({ from, destination(from, die) });
+		}
+	}
+
+	const uint8_t (&board)[2][26] = now.position.checkers;
+	const vector<uint8_t>& dice = steps.front().diceLeft;
+	return "{\"checkers\":[" + toJson(vector<int>(board[0], board[0] + 26)) + "," + toJson(vector<int>(board[1], board[1] + 26)) + "]"
+		+ ",\"currentPlayer\":" + to_string(game.getCurrentPlayer())
+		+ ",\"dice\":" + toJson(vector<int>(dice.begin(), dice.end()))
+		+ ",\"diceLeft\":" + toJson(vector<int>(now.diceLeft.begin(), now.diceLeft.end()))
+		+ ",\"moves\":[" + moves + "]"
+		+ ",\"canUndo\":" + toJson(steps.size() > 1)
+		+ ",\"canEndTurn\":" + toJson(canEndTurn())
+		+ ",\"winner\":" + (game.isOver() ? to_string(game.getWinner()) : "null")
+		+ ",\"isGammon\":" + toJson(game.isGammonWin()) + "}";
+}
