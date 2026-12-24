@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra)
 
 add_library(core core/Position.cpp core/Game.cpp)
-add_library(ai ai/PositionFeatures.cpp ai/RandomPlayer.cpp ai/playGame.cpp)
+add_library(ai ai/PositionFeatures.cpp ai/WeightedEvaluator.cpp ai/RandomPlayer.cpp ai/playGame.cpp)
 target_link_libraries(ai core)
 
 enable_testing()
@@ -30,6 +30,10 @@ add_test(NAME RandomPlayerTests COMMAND RandomPlayerTests)
 add_executable(PositionFeaturesTests tests/PositionFeaturesTests.cpp)
 target_link_libraries(PositionFeaturesTests ai)
 add_test(NAME PositionFeaturesTests COMMAND PositionFeaturesTests)
+
+add_executable(WeightedEvaluatorTests tests/WeightedEvaluatorTests.cpp)
+target_link_libraries(WeightedEvaluatorTests ai)
+add_test(NAME WeightedEvaluatorTests COMMAND WeightedEvaluatorTests)
 
 # The page itself is built with Emscripten (see README.md), here only its C++ part is tested.
 add_executable(WebGameTests tests/WebGameTests.cpp web/WebGame.cpp)
