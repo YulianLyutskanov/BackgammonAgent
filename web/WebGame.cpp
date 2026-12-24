@@ -1,4 +1,5 @@
 #include "WebGame.h"
+#include "../ai/RandomPlayer.h"
 #include <algorithm>
 using namespace std;
 
@@ -113,6 +114,19 @@ static string toJson(const vector<int>& numbers) {
 
 static string toJson(bool value) {
 	return value ? "true" : "false";
+}
+
+string WebGame::chooseComputerTurn() {
+	if (!game.isRolled())
+		return "[]";
+	RandomPlayer computer(rng);
+	Turn turn = computer.chooseTurn(game);
+	string moves;
+	for (int i = 0; i < turn.moveCount; i++) {
+		const Move& move = turn.moves[i];
+		moves += (moves.empty() ? "" : ",") + toJson({ move.from, destination(move.from, move.die) });
+	}
+	return "[" + moves + "]";
 }
 
 string WebGame::getState() const {

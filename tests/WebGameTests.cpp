@@ -97,6 +97,31 @@ void testWholeGames() {
 	check(allGood, "whole games: 40 games, every offered move is accepted and nobody gets stuck");
 }
 
+// Plays the computer's moves one by one, like the page does, for both sides.
+bool computerPlaysToTheEnd(int seed) {
+	WebGame game(seed % 2, seed);
+	while (game.roll()) {
+		string moves = game.chooseComputerTurn();
+		for (size_t open = moves.find('[', 1); open != string::npos; open = moves.find('[', open + 1)) {
+			if (!game.move(stoi(moves.substr(open + 1)), stoi(moves.substr(moves.find(',', open) + 1))))
+				return false; // a move of the computer was refused
+		}
+		if (has(game, "\"winner\":null") && !game.endTurn())
+			return false; // the moves are not a whole turn
+	}
+	return !has(game, "\"winner\":null");
+}
+
+void testComputer() {
+	check(WebGame(0, 1).chooseComputerTurn() == "[]", "computer: chooses nothing before the roll");
+	bool allGood = true;
+	for (int seed = 0; seed < 50; seed++) {
+		if (!computerPlaysToTheEnd(seed))
+			allGood = false;
+	}
+	check(allGood, "computer: 50 games, all its moves are accepted and are whole turns");
+}
+
 int main() {
 	testMoveByMove();
 	testUndo();
@@ -106,5 +131,6 @@ int main() {
 	testSkippedTurn();
 	testEnd();
 	testWholeGames();
+	testComputer();
 	return printResult();
 }

@@ -32,6 +32,10 @@ public:
 	bool canEndTurn() const;
 	bool endTurn();
 
+	// Chooses a turn for the current player. Returns its moves as JSON, for example [[24,18],[13,8]].
+	// It does not play them: the page passes them to move() one by one, so that people can follow.
+	std::string chooseComputerTurn();
+
 	const Position& getPosition() const; // with the moves of the unfinished turn
 	std::string getState() const;        // JSON
 };

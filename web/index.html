@@ -12,14 +12,14 @@
 
 		<aside>
 			<h1>Backgammon</h1>
-			<section class="player" id="player1"><span class="chip player1"></span>Black</section>
+			<section class="player" id="player1"><span class="chip player1"></span><span id="name1">Black</span></section>
 			<nav id="turn">
 				<p id="status" aria-live="polite"></p>
 				<button id="roll" class="main">Roll dice</button>
 				<button id="endTurn" class="main">End turn</button>
 				<button id="undo">Undo</button>
 			</nav>
-			<section class="player" id="player0"><span class="chip player0"></span>White</section>
+			<section class="player" id="player0"><span class="chip player0"></span><span id="name0">White</span></section>
 			<nav>
 				<button id="flip">Flip board</button>
 				<button id="newGame">New game</button>
@@ -27,12 +27,25 @@
 		</aside>
 	</main>
 
-	<dialog id="firstPlayer">
-		<h2>Who goes first?</h2>
+	<dialog id="newGameDialog">
 		<form method="dialog">
-			<button value="0">White</button>
-			<button value="1">Black</button>
-			<button value="random">Random</button>
+			<fieldset>
+				<legend>Who plays?</legend>
+				<label><input type="radio" name="opponent" value="person" checked>Two players</label>
+				<label><input type="radio" name="opponent" value="computer">Against the computer</label>
+			</fieldset>
+			<fieldset id="computerColor" hidden>
+				<legend>Computer plays with</legend>
+				<label><input type="radio" name="computer" value="0" checked>White</label>
+				<label><input type="radio" name="computer" value="1">Black</label>
+			</fieldset>
+			<fieldset>
+				<legend>Who goes first?</legend>
+				<label><input type="radio" name="first" value="0" checked><span id="firstName0">White</span></label>
+				<label><input type="radio" name="first" value="1"><span id="firstName1">Black</span></label>
+				<label><input type="radio" name="first" value="random">Random</label>
+			</fieldset>
+			<button class="main" value="start">Start</button>
 		</form>
 	</dialog>
 
