@@ -33,8 +33,9 @@ public:
 	bool endTurn();
 
 	// Chooses a turn for the current player. Returns its moves as JSON, for example [[24,18],[13,8]].
+	// depth is how many turns the computer looks at (see ExpectiminimaxPlayer), 0 means that it plays randomly.
 	// It does not play them: the page passes them to move() one by one, so that people can follow.
-	std::string chooseComputerTurn();
+	std::string chooseComputerTurn(int depth);
 
 	const Position& getPosition() const; // with the moves of the unfinished turn
 	std::string getState() const;        // JSON

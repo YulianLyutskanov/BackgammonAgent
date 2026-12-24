@@ -1,5 +1,8 @@
 #include "WebGame.h"
+#include "../ai/ExpectiminimaxPlayer.h"
 #include "../ai/RandomPlayer.h"
+#include "../ai/WeightedEvaluator.h"
+#include "../ai/manualWeights.h"
 #include <algorithm>
 using namespace std;
 
@@ -116,11 +119,13 @@ static string toJson(bool value) {
 	return value ? "true" : "false";
 }
 
-string WebGame::chooseComputerTurn() {
+string WebGame::chooseComputerTurn(int depth) {
 	if (!game.isRolled())
 		return "[]";
-	RandomPlayer computer(rng);
-	Turn turn = computer.chooseTurn(game);
+	RandomPlayer random(rng);
+	WeightedEvaluator evaluator(MANUAL_WEIGHTS);
+	ExpectiminimaxPlayer agent(evaluator, depth);
+	Turn turn = depth == 0 ? random.chooseTurn(game) : agent.chooseTurn(game);
 	string moves;
 	for (int i = 0; i < turn.moveCount; i++) {
 		const Move& move = turn.moves[i];

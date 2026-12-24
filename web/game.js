@@ -28,9 +28,9 @@ function move(from, to) {
 	game.move(from, to);
 }
 
-// The moves that the computer wants to play now: [[from, to], ...].
-function chooseComputerTurn() {
-	return JSON.parse(game.chooseComputerTurn());
+// The moves that the computer wants to play now: [[from, to], ...]. Depth 0 plays randomly.
+function chooseComputerTurn(depth) {
+	return JSON.parse(game.chooseComputerTurn(depth));
 }
 
 function undo() {

@@ -2,6 +2,7 @@
 
 const PAUSE = 600; // milliseconds between the steps of the computer, so that people can follow
 const COLORS = ["White", "Black"];
+const COMPUTER_NAMES = ["Random player", "Alpha Yuli, depth 1", "Alpha Yuli, depth 2"]; // by depth
 
 const statusText = document.getElementById("status");
 const undoButton = document.getElementById("undo");
@@ -10,18 +11,18 @@ const endTurnButton = document.getElementById("endTurn");
 const newGameDialog = document.getElementById("newGameDialog");
 const newGameForm = newGameDialog.querySelector("form");
 
-let computer = null; // the player that the computer plays for: 0, 1, or null for two people
+let computer = null; // { player, depth }: which side it plays and how far it looks, or null for two people
 let selected = null; // the point of the chosen checker
 let gameNumber = 0;  // tells a computer turn that its game was replaced by a new one
 
 function getName(player, computer) {
 	if (computer === null)
 		return COLORS[player];
-	return COLORS[player] + (player === computer ? " (computer)" : " (you)");
+	return `${COLORS[player]} (${player === computer.player ? COMPUTER_NAMES[computer.depth] : "you"})`;
 }
 
 function isComputerTurn(state) {
-	return state.currentPlayer === computer && state.winner === null;
+	return computer !== null && state.currentPlayer === computer.player && state.winner === null;
 }
 
 function describe(state) {
@@ -78,7 +79,7 @@ async function playComputerTurn() {
 	if (number !== gameNumber)
 		return;
 
-	for (const [from, to] of chooseComputerTurn()) {
+	for (const [from, to] of chooseComputerTurn(computer.depth)) {
 		drawBoard({ ...getState(), moves: [[from, to]] }, from); // highlights only this move
 		await pause();
 		if (number !== gameNumber)
@@ -143,7 +144,7 @@ function askForNewGame() {
 function startGame(newComputer, first) {
 	computer = newComputer;
 	gameNumber++;
-	if (bottomPlayer === computer)
+	if (computer !== null && bottomPlayer === computer.player)
 		flip(); // the person sits at the bottom
 	act(() => newGame(first === "random" ? Math.floor(Math.random() * 2) : Number(first)));
 }
@@ -152,7 +153,8 @@ document.getElementById("newGame").addEventListener("click", askForNewGame);
 
 // The choices in the dialog.
 function getChosenComputer() {
-	return newGameForm.opponent.value === "computer" ? Number(newGameForm.computer.value) : null;
+	const opponent = newGameForm.opponent.value; // "person" or the depth of the computer
+	return opponent === "person" ? null : { player: Number(newGameForm.computer.value), depth: Number(opponent) };
 }
 
 newGameForm.addEventListener("change", () => {

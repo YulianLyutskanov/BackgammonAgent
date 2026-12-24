@@ -98,10 +98,10 @@ void testWholeGames() {
 }
 
 // Plays the computer's moves one by one, like the page does, for both sides.
-bool computerPlaysToTheEnd(int seed) {
+bool computerPlaysToTheEnd(int seed, int depth) {
 	WebGame game(seed % 2, seed);
 	while (game.roll()) {
-		string moves = game.chooseComputerTurn();
+		string moves = game.chooseComputerTurn(depth);
 		for (size_t open = moves.find('[', 1); open != string::npos; open = moves.find('[', open + 1)) {
 			if (!game.move(stoi(moves.substr(open + 1)), stoi(moves.substr(moves.find(',', open) + 1))))
 				return false; // a move of the computer was refused
@@ -112,14 +112,22 @@ bool computerPlaysToTheEnd(int seed) {
 	return !has(game, "\"winner\":null");
 }
 
-void testComputer() {
-	check(WebGame(0, 1).chooseComputerTurn() == "[]", "computer: chooses nothing before the roll");
+void testComputerGames(int depth, int games) {
 	bool allGood = true;
-	for (int seed = 0; seed < 50; seed++) {
-		if (!computerPlaysToTheEnd(seed))
+	for (int seed = 0; seed < games; seed++) {
+		if (!computerPlaysToTheEnd(seed, depth))
 			allGood = false;
 	}
-	check(allGood, "computer: 50 games, all its moves are accepted and are whole turns");
+	check(allGood, "computer: depth " + to_string(depth) + ", " + to_string(games) + " games, all its moves are accepted and are whole turns");
+}
+
+void testComputerDepth() {
+	check(WebGame(0, 1).chooseComputerTurn(2) == "[]", "computer: chooses nothing before the roll");
+	// The opponent waits on my point 7. Only depth 2 sees that a checker left on 8 can be hit.
+	WebGame game(0, 1, board({{11, 2}, {8, 1}, {6, 2}, {4, 2}}, {{18, 1}, {2, 2}, {1, 2}}));
+	game.setDice(6, 5);
+	check(game.chooseComputerTurn(1) == "[[11,5],[11,6]]", "computer: depth 1 leaves the checker on 8");
+	check(game.chooseComputerTurn(2) == "[[8,2],[6,1]]", "computer: depth 2 moves it away");
 }
 
 int main() {
@@ -131,6 +139,9 @@ int main() {
 	testSkippedTurn();
 	testEnd();
 	testWholeGames();
-	testComputer();
+	testComputerDepth();
+	testComputerGames(0, 50);
+	testComputerGames(1, 50);
+	testComputerGames(2, 10);
 	return printResult();
 }

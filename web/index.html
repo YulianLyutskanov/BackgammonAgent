@@ -30,9 +30,11 @@
 	<dialog id="newGameDialog">
 		<form method="dialog">
 			<fieldset>
-				<legend>Who plays?</legend>
-				<label><input type="radio" name="opponent" value="person" checked>Two players</label>
-				<label><input type="radio" name="opponent" value="computer">Against the computer</label>
+				<legend>Who do you play against?</legend>
+				<label><input type="radio" name="opponent" value="person" checked>Another person</label>
+				<label><input type="radio" name="opponent" value="0">Random player</label>
+				<label><input type="radio" name="opponent" value="1">Alpha Yuli, depth 1</label>
+				<label><input type="radio" name="opponent" value="2">Alpha Yuli, depth 2</label>
 			</fieldset>
 			<fieldset id="computerColor" hidden>
 				<legend>Computer plays with</legend>

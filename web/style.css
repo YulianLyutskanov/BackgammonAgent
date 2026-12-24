@@ -156,6 +156,7 @@ input {
 .chip {
 	width: 20px;
 	height: 20px;
+	flex-shrink: 0; /* stays round beside a long name */
 	border-radius: 50%;
 	border: 2px solid;
 }
