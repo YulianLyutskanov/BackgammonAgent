@@ -1,0 +1,3 @@
+# tournament alpha 2 beta 1 2000 800000000
+player,depth,opponent,opponent_depth,games,wins,win_rate,luck
+alpha,2,beta,1,2000,1075,0.5375,0.0219135
