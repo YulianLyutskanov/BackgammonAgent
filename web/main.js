@@ -53,10 +53,12 @@ function draw() {
 	const isRolled = state.dice.length > 0;
 	const isLocked = isOver || isComputerTurn(state);
 	page.classList.toggle("review", isOver); // shows the evaluation in place of the buttons for playing
-	if (isOver)
+	if (isOver) {
+		countWin(state.winner);
 		drawReview();
-	else
+	} else {
 		drawBoard(state, selected);
+	}
 	statusText.textContent = describe(state);
 	for (let player = 0; player < 2; player++) {
 		document.getElementById("player" + player).classList.toggle("current", !isOver && player === state.currentPlayer);
@@ -68,6 +70,7 @@ function draw() {
 	endTurnButton.hidden = !isRolled || isMarking();
 	endTurnButton.disabled = isLocked || isMarking() || !state.canEndTurn;
 	drawMarking(state);
+	drawSession();
 }
 
 // Every action ends the same way: nothing is selected or clicked, the board is drawn, and the computer plays if it is its turn.

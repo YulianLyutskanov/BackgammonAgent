@@ -39,15 +39,16 @@ main {
 	gap: 24px;
 }
 
+/* In a low window (vh is 1% of its height) the gaps, the buttons and the chart get smaller, so the page never scrolls. */
 aside {
 	width: var(--side);
 	display: grid;
-	gap: 28px;
+	gap: clamp(6px, 2.4vh, 28px);
 }
 
 nav {
 	display: grid;
-	gap: 10px;
+	gap: clamp(5px, 1.2vh, 10px);
 }
 
 .player {
@@ -64,7 +65,7 @@ h1 {
 
 button {
 	font: inherit;
-	padding: 12px 14px;
+	padding: clamp(5px, 1.4vh, 12px) 6px;
 	border: 1px solid var(--muted);
 	border-radius: 8px;
 	background: transparent;
@@ -180,13 +181,15 @@ main.review {
 	--side: 420px;
 }
 
+.review aside { gap: clamp(6px, 1.6vh, 28px); }
+
 .review h1, .review .player, .review #turn, main:not(.review) #review {
 	display: none;
 }
 
 #review {
 	display: grid;
-	gap: 8px;
+	gap: clamp(3px, 0.8vh, 8px);
 }
 
 h2, h3, #review p {
@@ -194,17 +197,27 @@ h2, h3, #review p {
 }
 
 h2 { font-size: 1.4rem; }
-h3 { font-size: 1.1rem; margin-top: 10px; }
+h3 { font-size: 1.1rem; margin-top: clamp(3px, 0.8vh, 10px); }
 
 #turnText { min-height: 3em; line-height: 1.5; } /* always two lines, so the buttons never jump */
 
-.pair, .review nav {
+.pair {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 10px;
 }
 
-.review #downloadMarks { grid-column: 1 / -1; }
+#downloadMarks { grid-column: 1 / -1; }
+
+/* One line of text with small buttons after it. */
+.small {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.small button { padding: 4px 8px; font-size: 0.85rem; }
 
 .total, .note {
 	display: flex;
@@ -216,7 +229,7 @@ h3 { font-size: 1.1rem; margin-top: 10px; }
 .note { color: var(--muted); font-size: 0.9rem; }
 .note .chip { width: 14px; height: 14px; }
 
-#chart { width: 100%; touch-action: none; cursor: pointer; }
+#chart { width: min(100%, 44vh); justify-self: center; touch-action: none; cursor: pointer; }
 #chart text { fill: var(--muted); font-size: 12px; }
 .grid { stroke: var(--grid); }
 .axis { stroke: var(--muted); }

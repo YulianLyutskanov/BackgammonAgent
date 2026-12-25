@@ -33,16 +33,19 @@
 				<p class="total"><span class="chip player1"></span><span id="resultName1"></span><strong id="diceTotal1"></strong></p>
 				<p class="note">A double counts four times, because it is played four times.</p>
 				<h3>Evaluation after every turn</h3>
-				<p class="note"><span class="chip player0"></span>White is ahead</p>
+				<p class="note"><span class="chip player0"></span>Above: White is ahead<span class="chip player1"></span>Below: Black is ahead</p>
 				<svg id="chart" role="img" aria-label="Evaluation after every turn"></svg>
-				<p class="note"><span class="chip player1"></span>Black is ahead</p>
 				<p id="turnText" aria-live="polite"></p>
 				<div class="pair">
 					<button id="previousTurn">Previous turn</button>
 					<button id="nextTurn">Next turn</button>
 				</div>
 			</section>
-			<nav>
+			<section id="session" class="small" title="Games won" hidden>
+				<span>You <strong id="personWins"></strong> : <strong id="computerWins"></strong> <span id="sessionOpponent"></span></span>
+				<button id="restartSession">Restart</button>
+			</section>
+			<nav class="pair">
 				<button id="flip">Flip board</button>
 				<button id="newGame">New game</button>
 				<button id="downloadMarks" hidden></button>
@@ -89,6 +92,7 @@
 	<script src="chart.js"></script>
 	<script src="review.js"></script>
 	<script src="marking.js"></script>
+	<script src="session.js"></script>
 	<script src="main.js"></script>
 </body>
 </html>
