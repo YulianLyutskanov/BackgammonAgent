@@ -2,6 +2,7 @@
 
 const COLORS = ["White", "Black"];
 const COMPUTER_NAMES = ["Random player", "Alpha Yuli, depth 1", "Alpha Yuli, depth 2"]; // by depth
+const DOUBLE_CLICK_TIME = 500; // the most milliseconds between its two clicks
 
 const statusText = document.getElementById("status");
 const undoButton = document.getElementById("undo");
@@ -12,6 +13,7 @@ const newGameForm = newGameDialog.querySelector("form");
 
 let computer = null; // { player, depth, pause }: its side, how far it looks and the milliseconds between its steps; null for two people
 let selected = null; // the point of the chosen checker
+let lastClick = null; // { point, time }, or null after an action: the next click cannot be the second of a double click
 let gameNumber = 0;  // tells a computer turn that its game was replaced by a new one
 
 function getName(player, computer) {
@@ -61,10 +63,11 @@ function draw() {
 	endTurnButton.disabled = isLocked || !state.canEndTurn;
 }
 
-// Every action ends the same way: nothing is selected, the board is drawn, and the computer plays if it is its turn.
+// Every action ends the same way: nothing is selected or clicked, the board is drawn, and the computer plays if it is its turn.
 function act(action) {
 	action();
 	selected = null;
+	lastClick = null;
 	draw();
 	const state = getState();
 	if (isComputerTurn(state) && state.dice.length === 0)
@@ -96,14 +99,22 @@ async function playComputerTurn() {
 	act(endTurn);
 }
 
-function clickPoint(point) {
+// The first click chooses a checker and the second one its new place. A double click takes the checker off, if that is allowed.
+function clickPoint(point, time) {
 	const state = getState();
 	if (isComputerTurn(state))
 		return;
-	if (state.moves.some(([from, to]) => from === selected && to === point)) {
+	const canPlay = (from, to) => state.moves.some(move => move[0] === from && move[1] === to);
+	const isDoubleClick = lastClick !== null && lastClick.point === point && time - lastClick.time < DOUBLE_CLICK_TIME;
+	if (isDoubleClick && canPlay(point, 0)) {
+		act(() => move(point, 0));
+		return;
+	}
+	if (canPlay(selected, point)) {
 		act(() => move(selected, point));
 		return;
 	}
+	lastClick = { point, time };
 	const canMove = state.moves.some(([from]) => from === point);
 	selected = canMove && point !== selected ? point : null;
 	draw();
@@ -111,7 +122,7 @@ function clickPoint(point) {
 
 svg.addEventListener("click", event => {
 	if (event.target.dataset.point !== undefined)
-		clickPoint(Number(event.target.dataset.point));
+		clickPoint(Number(event.target.dataset.point), event.timeStamp);
 });
 undoButton.addEventListener("click", () => act(undo));
 rollButton.addEventListener("click", () => act(roll));
