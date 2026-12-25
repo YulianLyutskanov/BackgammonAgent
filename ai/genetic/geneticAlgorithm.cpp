@@ -3,6 +3,7 @@
 #include "../evaluation/manualWeights.h"
 #include "../games/winRate.h"
 #include "../players/ExpectiminimaxPlayer.h"
+#include "geneticSteps.h"
 #include <algorithm>
 #include <random>
 using namespace std;
@@ -43,10 +44,6 @@ static unsigned takeSeeds(int count) {
 	return first;
 }
 
-static double randomBetween(double low, double high) {
-	return low + (high - low) * rng() / rng.max();
-}
-
 static vector<double> toWeights(const Individual& individual) {
 	vector<double> weights = MANUAL_WEIGHTS;
 	for (int i = 0; i < GENE_COUNT; i++) {
@@ -83,7 +80,7 @@ static void evaluate(vector<Individual>& individuals, const Individual& champion
 static Individual randomIndividual() {
 	Individual individual;
 	for (int i = 0; i < GENE_COUNT; i++) {
-		individual.genes.push_back(randomBetween(0, MAX_GENE));
+		individual.genes.push_back(randomBetween(0, MAX_GENE, rng));
 	}
 	return individual;
 }
@@ -99,27 +96,6 @@ static const Individual& tournament(const vector<Individual>& population) {
 	return population[best];
 }
 
-// For every gene of the first child a coin decides which parent it comes from. This keeps the population diverse.
-// The second child gets the average of the parents. Good parents are often good only by luck, and each one is wrong
-// in a different way, so the average is usually closer to the best weights than either of them.
-static void crossover(const Individual& parent1, const Individual& parent2, Individual& child1, Individual& child2) {
-	child1.genes.resize(GENE_COUNT);
-	child2.genes.resize(GENE_COUNT);
-	for (int i = 0; i < GENE_COUNT; i++) {
-		child1.genes[i] = rng() % 2 == 0 ? parent1.genes[i] : parent2.genes[i];
-		child2.genes[i] = (parent1.genes[i] + parent2.genes[i]) / 2;
-	}
-}
-
-// Every gene moves with this chance, up or down by at most step. This is where really new values come from:
-// crossover never leaves the space between the parents. The gene may leave its limits; repair() fixes that later.
-static void mutate(Individual& individual, double chance, double step) {
-	for (int i = 0; i < GENE_COUNT; i++) {
-		if (randomBetween(0, 1) < chance)
-			individual.genes[i] += randomBetween(-step, step);
-	}
-}
-
 // Puts every gene back inside its limits. A gene is never negative, so every weight keeps the sign of the manual one.
 static void repair(Individual& individual) {
 	for (double& gene : individual.genes) {
@@ -127,25 +103,20 @@ static void repair(Individual& individual) {
 	}
 }
 
-// Goes evenly from first (in generation 1) to last (in the last generation).
-static double fade(double first, double last, int generation) {
-	double progress = (double)(generation - 1) / (GENERATIONS - 1);
-	return first + (last - first) * progress;
-}
-
 // One generation: the elites survive, the rest are children of selected parents. The population is sorted, best first.
 static vector<Individual> nextGeneration(const vector<Individual>& population, int generation) {
-	double chance = fade(FIRST_CHANCE, LAST_CHANCE, generation);
-	double step = fade(FIRST_STEP, LAST_STEP, generation);
+	double chance = fade(FIRST_CHANCE, LAST_CHANCE, generation, GENERATIONS);
+	double step = fade(FIRST_STEP, LAST_STEP, generation, GENERATIONS);
 	vector<Individual> next(population.begin(), population.begin() + ELITE_COUNT);
 
 	while (next.size() < population.size()) {
 		const Individual& parent1 = tournament(population);
 		const Individual& parent2 = tournament(population);
 		Individual child1, child2;
-		crossover(parent1, parent2, child1, child2);
-		mutate(child1, chance, step);
-		mutate(child2, chance, step);
+		child1.genes = mixGenes(parent1.genes, parent2.genes, rng);
+		child2.genes = averageGenes(parent1.genes, parent2.genes);
+		mutate(child1.genes, chance, step, rng);
+		mutate(child2.genes, chance, step, rng);
 		repair(child1);
 		repair(child2);
 

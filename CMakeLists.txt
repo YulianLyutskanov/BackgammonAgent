@@ -19,7 +19,7 @@ add_library(ai
 	ai/games/playGame.cpp ai/games/winRate.cpp)
 target_link_libraries(ai core Threads::Threads)
 
-add_library(genetic ai/genetic/geneticAlgorithm.cpp)
+add_library(genetic ai/genetic/geneticAlgorithm.cpp ai/genetic/betaGeneticAlgorithm.cpp ai/genetic/geneticSteps.cpp)
 target_link_libraries(genetic ai)
 
 add_executable(train_ga apps/train_ga.cpp)
