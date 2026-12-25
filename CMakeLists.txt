@@ -12,7 +12,7 @@ add_compile_options(-Wall -Wextra)
 
 add_library(core core/Position.cpp core/Game.cpp)
 find_package(Threads REQUIRED) # winRate plays its games on several threads
-add_library(ai ai/PositionFeatures.cpp ai/WeightedEvaluator.cpp ai/ExpectiminimaxPlayer.cpp ai/RandomPlayer.cpp ai/playGame.cpp ai/winRate.cpp)
+add_library(ai ai/PositionFeatures.cpp ai/WeightedEvaluator.cpp ai/BetaEvaluator.cpp ai/ExpectiminimaxPlayer.cpp ai/RandomPlayer.cpp ai/playGame.cpp ai/winRate.cpp)
 target_link_libraries(ai core Threads::Threads)
 
 add_library(genetic ai/genetic/geneticAlgorithm.cpp)
@@ -43,6 +43,10 @@ add_test(NAME PositionFeaturesTests COMMAND PositionFeaturesTests)
 add_executable(WeightedEvaluatorTests tests/WeightedEvaluatorTests.cpp)
 target_link_libraries(WeightedEvaluatorTests ai)
 add_test(NAME WeightedEvaluatorTests COMMAND WeightedEvaluatorTests)
+
+add_executable(BetaEvaluatorTests tests/BetaEvaluatorTests.cpp)
+target_link_libraries(BetaEvaluatorTests ai)
+add_test(NAME BetaEvaluatorTests COMMAND BetaEvaluatorTests)
 
 add_executable(ExpectiminimaxPlayerTests tests/ExpectiminimaxPlayerTests.cpp)
 target_link_libraries(ExpectiminimaxPlayerTests ai)

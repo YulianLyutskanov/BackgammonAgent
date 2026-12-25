@@ -1,5 +1,6 @@
+#include "../ai/BetaEvaluator.h"
 #include "../ai/ExpectiminimaxPlayer.h"
-#include "../ai/WeightedEvaluator.h"
+#include "../ai/betaWeights.h"
 #include "../ai/genetic/geneticWeights.h"
 #include "../ai/manualWeights.h"
 #include "../ai/winRate.h"
@@ -13,11 +14,14 @@ using namespace std;
 static const Evaluator* findEvaluator(const string& name) {
 	static const WeightedEvaluator alpha(MANUAL_WEIGHTS);
 	static const WeightedEvaluator genetic(GENETIC_WEIGHTS);
+	static const BetaEvaluator beta(BETA_WEIGHTS);
 
 	if (name == "alpha")
 		return &alpha;
 	if (name == "genetic")
 		return &genetic;
+	if (name == "beta")
+		return &beta;
 	return nullptr;
 }
 
@@ -26,7 +30,7 @@ static const Evaluator* findEvaluator(const string& name) {
 int main(int argc, char* argv[]) {
 	if (argc != 8) {
 		cerr << "Usage: tournament <player> <depth> <opponent> <depth> <games> <first seed> <output file>\n"
-			<< "The players are alpha and genetic.\n";
+			<< "The players are alpha, genetic and beta.\n";
 		return 1;
 	}
 	string name = argv[1], opponentName = argv[3];
@@ -36,7 +40,7 @@ int main(int argc, char* argv[]) {
 	const Evaluator* evaluator = findEvaluator(name);
 	const Evaluator* opponentEvaluator = findEvaluator(opponentName);
 	if (!evaluator || !opponentEvaluator) {
-		cerr << "The players are alpha and genetic.\n";
+		cerr << "The players are alpha, genetic and beta.\n";
 		return 1;
 	}
 	ofstream file(argv[7]);
