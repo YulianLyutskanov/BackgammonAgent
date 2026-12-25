@@ -4,7 +4,7 @@
 const vector<Stack> START = {{24, 2}, {13, 5}, {8, 3}, {6, 5}};
 
 // In the order in which countAll returns them.
-enum Feature { DISTANCE, RISK, OUTSIDE_HOME, IN_HOME, WALL, HIT, FINISHED };
+enum Feature { DISTANCE, RISK, OUTSIDE_HOME, IN_HOME, WALL, HIT, FINISHED, WASTED, NOT_HOME, OCCUPIED };
 
 vector<int> countAll(const Position& position, int player) {
 	PositionFeatures features(position);
@@ -16,6 +16,9 @@ vector<int> countAll(const Position& position, int player) {
 		features.longestWall(player),
 		features.hitCheckers(player),
 		features.finishedCheckers(player),
+		features.wastedSixths(player),
+		features.checkersOutsideHome(player),
+		features.occupiedHomePoints(player),
 	};
 }
 
@@ -135,6 +138,38 @@ void testFinishedCheckers() {
 	checkCount(FINISHED, {}, {{3, 2}}, 15, "finished: the game is won");
 }
 
+void testWastedSixths() {
+	checkCount(WASTED, START, START, 0, "wasted: nothing on 6 and farther");
+	checkCount(WASTED, {{5, 1}}, {{3, 2}}, 1, "wasted: on 5 only a 6 loses a step");
+	checkCount(WASTED, {{4, 1}}, {{3, 2}}, 3, "wasted: on 4, 1 + 2");
+	checkCount(WASTED, {{3, 1}}, {{3, 2}}, 6, "wasted: on 3, 1 + 2 + 3");
+	checkCount(WASTED, {{2, 1}}, {{3, 2}}, 10, "wasted: on 2, 1 + 2 + 3 + 4");
+	checkCount(WASTED, {{1, 1}}, {{3, 2}}, 15, "wasted: on 1, 1 + 2 + 3 + 4 + 5");
+	checkCount(WASTED, {{3, 4}, {2, 9}}, {{3, 2}}, 114, "wasted: every checker counts, 24 + 90");
+	checkCount(WASTED, {{HIT_INDEX, 1}, {13, 2}, {2, 2}}, {{6, 2}}, 20, "wasted: counts also before the race");
+	checkCount(WASTED, {}, {{3, 2}}, 0, "wasted: everything is finished");
+	checkCount(WASTED, {{1, 15}}, {{HIT_INDEX, 1}}, 225, "wasted: the biggest possible");
+}
+
+void testCheckersOutsideHome() {
+	checkCount(NOT_HOME, START, START, 0, "not home: not counted before the race");
+	checkCount(NOT_HOME, {{13, 1}}, {{13, 1}}, 0, "not home: the last checkers can still meet");
+	checkCount(NOT_HOME, {{12, 1}}, {{12, 1}}, 1, "not home: the last checkers have just passed each other");
+	checkCount(NOT_HOME, {{10, 2}, {7, 1}, {6, 4}, {3, 3}}, {{5, 2}}, 3, "not home: 7 is outside, 6 is home");
+	checkCount(NOT_HOME, {{10, 2}, {7, 1}}, {{HIT_INDEX, 1}}, 0, "not home: their hit checker ends the race");
+	checkCount(NOT_HOME, {{24, 1}}, {}, 1, "not home: the farthest point counts too");
+	checkCount(NOT_HOME, {{6, 3}, {1, 2}}, {{5, 2}}, 0, "not home: everybody is home");
+}
+
+void testOccupiedHomePoints() {
+	checkCount(OCCUPIED, START, START, 0, "occupied: not counted before the race");
+	checkCount(OCCUPIED, {{6, 3}, {4, 1}, {1, 2}}, {{3, 2}}, 3, "occupied: one checker is enough");
+	checkCount(OCCUPIED, {{10, 2}, {7, 1}, {3, 3}}, {{5, 2}}, 1, "occupied: points outside home do not count");
+	checkCount(OCCUPIED, {{6, 1}, {5, 1}, {4, 1}, {3, 1}, {2, 1}, {1, 1}}, {{6, 2}}, 6, "occupied: all six points");
+	checkCount(OCCUPIED, {{6, 3}, {4, 1}}, {{HIT_INDEX, 1}}, 0, "occupied: their hit checker ends the race");
+	checkCount(OCCUPIED, {}, {{3, 2}}, 0, "occupied: everything is finished");
+}
+
 // Checks x1 to x7 from my side. From the other side they must be the same with the opposite sign.
 void checkDifferences(const vector<Stack>& mine, const vector<Stack>& theirs, const vector<int>& expected, const string& name) {
 	Position position = board(mine, theirs);
@@ -194,6 +229,9 @@ int main() {
 	testLongestWall();
 	testHitCheckers();
 	testFinishedCheckers();
+	testWastedSixths();
+	testCheckersOutsideHome();
+	testOccupiedHomePoints();
 	testDifferences();
 	testKeepsItsOwnCopy();
 	return printResult();

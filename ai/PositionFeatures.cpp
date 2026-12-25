@@ -4,6 +4,9 @@ using namespace std;
 
 const uint8_t LAST_POINT = 24; // the farthest point on the board, a hit checker is behind it
 
+// For a checker on this point: the sum of what each of the six dice loses. On 4 a 5 loses 1 and a 6 loses 2.
+const uint8_t WASTED_SIXTHS[HOME_SIZE + 1] = { 0, 15, 10, 6, 3, 1, 0 };
+
 PositionFeatures::PositionFeatures(const Position& position)
 	: position(position), farthest{ position.farthestPoint(0), position.farthestPoint(1) } {
 }
@@ -69,6 +72,37 @@ uint8_t PositionFeatures::hitCheckers(uint8_t player) const {
 
 uint8_t PositionFeatures::finishedCheckers(uint8_t player) const {
 	return position.checkers[player][FINISHED_INDEX];
+}
+
+uint8_t PositionFeatures::wastedSixths(uint8_t player) const {
+	uint8_t sixths = 0;
+	for (uint8_t point = 1; point <= HOME_SIZE; point++) {
+		sixths += position.checkers[player][point] * WASTED_SIXTHS[point];
+	}
+	return sixths;
+}
+
+uint8_t PositionFeatures::checkersOutsideHome(uint8_t player) const {
+	if (canStillMeet())
+		return 0;
+
+	uint8_t count = 0; // nobody waits on HIT_INDEX in a race
+	for (uint8_t point = HOME_SIZE + 1; point <= LAST_POINT; point++) {
+		count += position.checkers[player][point];
+	}
+	return count;
+}
+
+uint8_t PositionFeatures::occupiedHomePoints(uint8_t player) const {
+	if (canStillMeet())
+		return 0;
+
+	uint8_t count = 0;
+	for (uint8_t point = 1; point <= HOME_SIZE; point++) {
+		if (position.checkers[player][point] > 0)
+			count++;
+	}
+	return count;
 }
 
 vector<int> PositionFeatures::differences(uint8_t player) const {

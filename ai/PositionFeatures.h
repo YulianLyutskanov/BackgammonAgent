@@ -3,11 +3,13 @@
 #include <cstdint>
 #include <vector>
 
-// Describes a position with seven whole numbers, x1 to x7. The evaluations judge a position by them.
+// Describes a position with whole numbers. The evaluations judge a position by them.
 //
 //     PositionFeatures features(position);
 //     features.stepsAtRisk(0);  // one count of one player
 //     features.differences(0);  // x1 to x7 as player 0 sees them: mine minus theirs
+//
+// x1 to x7 are the features of Alpha Yuli. The last three counts are only for Beta Yuli, see BetaEvaluator.
 //
 // Every count is for one player, in the player's own numbering: 1-6 is home, a hit checker is on 25.
 class PositionFeatures {
@@ -48,6 +50,18 @@ public:
 
 	// x7: checkers that already finished.
 	uint8_t finishedCheckers(uint8_t player) const;
+
+	// Steps of the dice that will be lost when the checkers in home finish, in sixths of a step. A checker on 1
+	// finishes with any die, but a 6 loses 5 steps. On average it loses (0+1+2+3+4+5)/6 steps, and one on 6 nothing.
+	uint8_t wastedSixths(uint8_t player) const;
+
+	// Checkers that are not home yet: nobody can finish before all of them are. 0 until it is a race,
+	// because before that the checkers outside also block the opponent.
+	uint8_t checkersOutsideHome(uint8_t player) const;
+
+	// Points 1-6 with at least one checker: a die that finds its point empty often takes no checker off.
+	// 0 until it is a race.
+	uint8_t occupiedHomePoints(uint8_t player) const;
 
 	// x1 to x7 in this order, each as the count of the player minus the count of the opponent.
 	std::vector<int> differences(uint8_t player) const;
