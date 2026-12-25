@@ -11,8 +11,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra)
 
 add_library(core core/Position.cpp core/Game.cpp)
-add_library(ai ai/PositionFeatures.cpp ai/WeightedEvaluator.cpp ai/ExpectiminimaxPlayer.cpp ai/RandomPlayer.cpp ai/playGame.cpp)
-target_link_libraries(ai core)
+find_package(Threads REQUIRED) # winRate plays its games on several threads
+add_library(ai ai/PositionFeatures.cpp ai/WeightedEvaluator.cpp ai/ExpectiminimaxPlayer.cpp ai/RandomPlayer.cpp ai/playGame.cpp ai/winRate.cpp)
+target_link_libraries(ai core Threads::Threads)
+
+add_library(genetic ai/genetic/geneticAlgorithm.cpp)
+target_link_libraries(genetic ai)
+
+add_executable(train_ga apps/train_ga.cpp)
+target_link_libraries(train_ga genetic)
 
 enable_testing()
 add_executable(PositionTests tests/PositionTests.cpp)
