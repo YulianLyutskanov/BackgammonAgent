@@ -5,15 +5,16 @@ using namespace std;
 WeightedEvaluator::WeightedEvaluator(const vector<double>& weights) : weights(weights) {
 }
 
-vector<int> WeightedEvaluator::getFeatures(const Position& position, uint8_t player) const {
-	return PositionFeatures(position).differences(player);
+void WeightedEvaluator::getFeatures(const Position& position, uint8_t player, int features[MAX_FEATURES]) const {
+	PositionFeatures(position).differences(player, features);
 }
 
 double WeightedEvaluator::evaluate(const Position& position, uint8_t player) const {
 	if (position.hasWon(player))
 		return WIN_VALUE;
 
-	vector<int> features = getFeatures(position, player);
+	int features[MAX_FEATURES];
+	getFeatures(position, player, features);
 	double value = 0;
 	for (size_t i = 0; i < weights.size(); i++) {
 		value += weights[i] * features[i];

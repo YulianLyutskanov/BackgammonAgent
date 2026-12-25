@@ -49,7 +49,7 @@ void testOpponentCannotMove() {
 
 void testWin() {
 	checkValueAfterAnswer(MANUAL, {}, {{1, 1}}, WIN_VALUE, "win: nobody answers after a won game");
-	for (uint8_t depth = 1; depth <= 2; depth++) {
+	for (uint8_t depth = 1; depth <= 3; depth++) {
 		checkChoice(depth, {{3, 1}, {1, 1}}, {{1, 1}}, 3, 1, {}, "win: finishes the game instead of moving inside home, depth " + to_string(depth));
 	}
 }

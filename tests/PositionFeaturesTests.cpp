@@ -170,13 +170,19 @@ void testOccupiedHomePoints() {
 	checkCount(OCCUPIED, {}, {{3, 2}}, 0, "occupied: everything is finished");
 }
 
+vector<int> getDifferences(const Position& position, uint8_t player) {
+	int result[7];
+	PositionFeatures(position).differences(player, result);
+	return vector<int>(result, result + 7);
+}
+
 // Checks x1 to x7 from my side. From the other side they must be the same with the opposite sign.
 void checkDifferences(const vector<Stack>& mine, const vector<Stack>& theirs, const vector<int>& expected, const string& name) {
 	Position position = board(mine, theirs);
-	PositionFeatures features(position);
-	bool allGood = isPossible(position) && features.differences(0) == expected;
+	vector<int> fromTheirSide = getDifferences(position, 1);
+	bool allGood = isPossible(position) && getDifferences(position, 0) == expected;
 	for (size_t i = 0; i < expected.size(); i++) {
-		if (features.differences(1)[i] != -expected[i])
+		if (fromTheirSide[i] != -expected[i])
 			allGood = false;
 	}
 	check(allGood, "differences: " + name);

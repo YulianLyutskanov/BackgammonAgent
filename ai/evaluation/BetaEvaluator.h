@@ -9,7 +9,7 @@
 //     x9         occupied points in home, only in a race
 class BetaEvaluator : public WeightedEvaluator {
 protected:
-	std::vector<int> getFeatures(const Position& position, uint8_t player) const override;
+	void getFeatures(const Position& position, uint8_t player, int features[MAX_FEATURES]) const override;
 
 public:
 	explicit BetaEvaluator(const std::vector<double>& weights);

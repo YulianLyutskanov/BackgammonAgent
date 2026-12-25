@@ -17,6 +17,9 @@ ExpectiminimaxPlayer::ExpectiminimaxPlayer(const Evaluator& evaluator, uint8_t d
 }
 
 Turn ExpectiminimaxPlayer::chooseTurn(const Game& game) {
+	if (game.getLegalTurns().size() == 1) // nothing to choose, so there is no need to search
+		return game.getLegalTurns()[0];
+
 	Turn bestTurn;
 	double bestValue = -INFINITY;
 	for (const Turn& turn : turnsToSearch(game)) {

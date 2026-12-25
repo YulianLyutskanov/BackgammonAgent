@@ -84,9 +84,10 @@ struct TurnSearch {
 		if (turn.moveCount < dice.size()) {
 			uint8_t die = dice[turn.moveCount];
 			for (uint8_t from = startPoint; from >= 1; from--) {
-				Turn next = turn;
-				if (!next.position.move(player, from, die))
+				if (!turn.position.canMove(player, from, die)) // before the copy: most of the moves are impossible
 					continue;
+				Turn next = turn;
+				next.position.move(player, from, die);
 				next.moves[next.moveCount++] = { from, die };
 				moved = true;
 				play(next, from);

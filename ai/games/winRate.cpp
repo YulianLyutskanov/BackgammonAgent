@@ -5,7 +5,7 @@
 #include <vector>
 using namespace std;
 
-const int THREAD_COUNT = 6; // the result does not depend on it, because every pair of games has its own seed
+const int THREAD_COUNT = 8; // the result does not depend on it, because every pair of games has its own seed
 
 // Returns how many of the two games the first player won: 0, 1 or 2.
 static int playPair(Player& player, Player& opponent, unsigned seed) {
