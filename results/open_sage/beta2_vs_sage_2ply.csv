@@ -1,0 +1,3 @@
+# play_sage.py 2 2ply 1000 840000000
+player,depth,opponent,opponent_level,games,wins,win_rate,luck
+beta,2,sage,2ply,1000,320,0.32,0.0310
