@@ -3,13 +3,23 @@
 #include <cmath>
 using namespace std;
 
-ExpectiminimaxPlayer::ExpectiminimaxPlayer(const Evaluator& evaluator, uint8_t depth) : evaluator(evaluator), depth(depth) {
+struct RatedTurn {
+	Turn turn;
+	double value;
+};
+
+static bool hasHigherValue(const RatedTurn& a, const RatedTurn& b) {
+	return a.value > b.value;
+}
+
+ExpectiminimaxPlayer::ExpectiminimaxPlayer(const Evaluator& evaluator, uint8_t depth, uint16_t maxTurns)
+	: evaluator(evaluator), depth(depth), maxTurns(maxTurns) {
 }
 
 Turn ExpectiminimaxPlayer::chooseTurn(const Game& game) {
 	Turn bestTurn;
 	double bestValue = -INFINITY;
-	for (const Turn& turn : game.getLegalTurns()) {
+	for (const Turn& turn : turnsToSearch(game)) {
 		double value = valueAfterTurn(turn.position, game.getCurrentPlayer(), depth);
 		if (value > bestValue) {
 			bestValue = value;
@@ -17,6 +27,24 @@ Turn ExpectiminimaxPlayer::chooseTurn(const Game& game) {
 		}
 	}
 	return bestTurn;
+}
+
+vector<Turn> ExpectiminimaxPlayer::turnsToSearch(const Game& game) const {
+	const vector<Turn>& legalTurns = game.getLegalTurns();
+	if (legalTurns.size() <= maxTurns)
+		return legalTurns;
+
+	vector<RatedTurn> ratedTurns;
+	for (const Turn& turn : legalTurns) {
+		ratedTurns.push_back({ turn, valueAfterTurn(turn.position, game.getCurrentPlayer(), 1) });
+	}
+	stable_sort(ratedTurns.begin(), ratedTurns.end(), hasHigherValue); // stable: equal turns keep their order
+
+	vector<Turn> bestTurns;
+	for (uint16_t i = 0; i < maxTurns; i++) {
+		bestTurns.push_back(ratedTurns[i].turn);
+	}
+	return bestTurns;
 }
 
 double ExpectiminimaxPlayer::valueAfterTurn(const Position& position, uint8_t player, uint8_t depth) const {
