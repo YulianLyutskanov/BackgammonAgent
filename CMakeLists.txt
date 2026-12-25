@@ -20,6 +20,8 @@ target_link_libraries(genetic ai)
 
 add_executable(train_ga apps/train_ga.cpp)
 target_link_libraries(train_ga genetic)
+add_executable(tournament apps/tournament.cpp)
+target_link_libraries(tournament ai)
 
 enable_testing()
 add_executable(PositionTests tests/PositionTests.cpp)

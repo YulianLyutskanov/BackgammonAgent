@@ -26,6 +26,15 @@ build/train_ga 2 1000 1 results/genetic_depth2_pop50_seed1.csv
 
 Намерените тегла са в `ai/genetic/geneticWeights.h`.
 
+## Сравняване на двама агенти
+Аргументите са първият агент и дълбочината му, вторият и неговата, партии, първи seed и файл за резултата. Агентите са `alpha` (ръчните тегла) и `genetic` (теглата от генетичния алгоритъм):
+
+```
+build/tournament genetic 2 alpha 2 1000 0 results/h1_genetic_vs_manual.csv
+```
+
+Всяка двойка партии е с едни и същи зарове, като играчите си разменят страните. Първият seed трябва да е такъв, че заровете да не са ползвани в обучението.
+
 ## Игра в браузъра
 Правилата са само в C++. [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) ги компилира до WebAssembly, който браузърът изпълнява:
 
