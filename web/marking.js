@@ -1,6 +1,6 @@
 // The person can mark the last turn of the computer as suspicious and show what they would play in its place.
 // They do it in a copy of the game, so the real one is not touched. The marked turns are kept in the browser,
-// also after the page is closed, and can be downloaded as a file.
+// also after the page is closed, until "Clear" is pressed, and can be downloaded as a file.
 
 const STORAGE_NAME = "markedTurns";
 
@@ -9,7 +9,7 @@ const markingPanel = document.getElementById("marking");
 const reasonInput = document.getElementById("reason");
 const saveButton = document.getElementById("saveMark");
 const cancelButton = document.getElementById("cancelMark");
-const downloadButton = document.getElementById("downloadMarks");
+const marksPanel = document.getElementById("marks");
 
 let markedTurn = null; // the suspicious turn while the person shows a better one, otherwise null
 
@@ -39,8 +39,8 @@ function drawMarking(state) {
 	markButton.disabled = !canMark(state);
 	markingPanel.hidden = !isMarking();
 	saveButton.disabled = !isMarkReady(state);
-	downloadButton.hidden = count === 0;
-	downloadButton.textContent = `Download marked moves (${count})`;
+	marksPanel.hidden = count === 0 || isMarking();
+	document.getElementById("markCount").textContent = `Marked: ${count}`;
 }
 
 function startMarking() {
@@ -71,7 +71,16 @@ function downloadMarks() {
 	URL.revokeObjectURL(link.href);
 }
 
+// Asks first, because the deleted turns cannot come back.
+function clearMarks() {
+	if (!confirm("Delete all marked moves? Download them first if you need them."))
+		return;
+	localStorage.removeItem(STORAGE_NAME);
+	drawMarking(getState());
+}
+
 markButton.addEventListener("click", () => act(startMarking));
 saveButton.addEventListener("click", () => act(saveMark));
 cancelButton.addEventListener("click", () => act(stopMarking));
-downloadButton.addEventListener("click", downloadMarks);
+document.getElementById("downloadMarks").addEventListener("click", downloadMarks);
+document.getElementById("clearMarks").addEventListener("click", clearMarks);

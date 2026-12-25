@@ -207,17 +207,15 @@ h3 { font-size: 1.1rem; margin-top: clamp(3px, 0.8vh, 10px); }
 	gap: 10px;
 }
 
-#downloadMarks { grid-column: 1 / -1; }
-
 /* One line of text with small buttons after it. */
 .small {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
 	gap: 6px;
 }
 
-.small button { padding: 4px 8px; font-size: 0.85rem; }
+.small > span { margin-right: auto; }
+.small button { padding: 4px 6px; font-size: 0.8rem; }
 
 .total, .note {
 	display: flex;
