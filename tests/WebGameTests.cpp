@@ -65,6 +65,77 @@ void testEnd() {
 	check(!game.roll() && !game.undo() && !game.move(1, 0), "end: nothing can be played after the end");
 }
 
+bool hasInHistory(const WebGame& game, const string& text) {
+	return game.getHistory().find(text) != string::npos;
+}
+
+// The checkers of both players, written like in the JSON of WebGame.
+string write(const Position& position) {
+	string text = "[";
+	for (int player = 0; player < 2; player++) {
+		text += player == 0 ? "[" : ",[";
+		for (int point = 0; point <= HIT_INDEX; point++)
+			text += (point == 0 ? "" : ",") + to_string(position.checkers[player][point]);
+		text += "]";
+	}
+	return text + "]";
+}
+
+void testHistory() {
+	const string start = write(Position::startingPosition());
+	const string afterFirst = write(board({{24, 2}, {13, 4}, {8, 4}, {6, 4}, {5, 1}}, {{24, 2}, {13, 5}, {8, 3}, {6, 5}}));
+	WebGame game(0, 1);
+	game.setDice(5, 1);
+	game.move(24, 23);
+	game.undo();
+	game.move(13, 8);
+	check(game.getHistory() == "[]", "history: an unfinished turn is not there");
+	game.move(6, 5);
+	game.endTurn();
+	check(game.getHistory() == "[{\"player\":0,\"dice\":[5,1],\"moves\":[[13,8],[6,5]],\"before\":" + start + ",\"after\":" + afterFirst + ",\"value\":1.000000}]",
+		"history: the whole turn, without the move that was undone");
+	game.setDice(1, 5);
+	game.move(13, 8);
+	game.move(24, 23);
+	game.endTurn();
+	check(hasInHistory(game, ",{\"player\":1,\"dice\":[1,5],\"moves\":[[13,8],[24,23]],\"before\":" + afterFirst), "history: the next turn starts from the board of the last one");
+	check(hasInHistory(game, "\"value\":-2.250000}]"), "history: a value that is good for player 1 is negative");
+	check(WebGame(0, 1).getHistory() == "[]", "history: a new game starts empty");
+}
+
+// The last turn ends by itself when the last checker is taken off.
+void testHistoryAtTheEnd() {
+	for (int player = 0; player < 2; player++) {
+		WebGame game(player, 1, player == 0 ? board({{2, 1}}, {{6, 15}}) : board({{6, 15}}, {{2, 1}}));
+		game.setDice(6, 5);
+		game.move(2, 0);
+		string after = write(player == 0 ? board({}, {{6, 15}}) : board({{6, 15}}, {}));
+		string value = player == 0 ? "1000.000000" : "-1000.000000";
+		check(hasInHistory(game, "\"dice\":[6,5],\"moves\":[[2,0]]") && hasInHistory(game, "\"after\":" + after + ",\"value\":" + value + "}]"), "history: the winning turn of player " + to_string(player));
+	}
+}
+
+void testHistoryOfDouble() {
+	WebGame game(0, 1, board({{20, 4}}, {{24, 15}}));
+	game.setDice(5, 3);
+	game.move(20, 15);
+	game.move(20, 17);
+	game.endTurn();
+	game.setDice(1, 1);
+	for (int from = 24; from > 20; from--)
+		game.move(from, from - 1);
+	game.endTurn();
+	check(hasInHistory(game, "\"dice\":[1,1,1,1],\"moves\":[[24,23],[23,22],[22,21],[21,20]]"), "history: a double has four dice and four moves");
+}
+
+void testHistoryOfSkippedTurn() {
+	const Position closed = board({{HIT_INDEX, 1}, {10, 1}}, {{1, 2}, {2, 2}, {3, 2}, {4, 2}, {5, 2}, {6, 2}});
+	WebGame game(0, 1, closed);
+	game.setDice(3, 4);
+	game.endTurn();
+	check(hasInHistory(game, "\"moves\":[],\"before\":" + write(closed) + ",\"after\":" + write(closed)), "history: a skipped turn has no moves and the same board");
+}
+
 // Plays with whatever the page would offer, always the first or always the last offered move.
 bool playsToTheEnd(int seed, bool first) {
 	WebGame game(seed % 2, seed);
@@ -138,6 +209,10 @@ int main() {
 	testDouble();
 	testSkippedTurn();
 	testEnd();
+	testHistory();
+	testHistoryAtTheEnd();
+	testHistoryOfDouble();
+	testHistoryOfSkippedTurn();
 	testWholeGames();
 	testComputerDepth();
 	testComputerGames(0, 50);

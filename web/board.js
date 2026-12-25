@@ -29,14 +29,19 @@ function flipBoard() {
 const svg = document.getElementById("board");
 svg.setAttribute("viewBox", `0 0 ${TOTAL_WIDTH} ${HEIGHT + 2 * MARGIN}`);
 
-function add(tag, attributes, text) {
+function addTo(parent, tag, attributes, text) {
 	const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
 	for (const name in attributes) {
 		element.setAttribute(name, attributes[name]);
 	}
 	if (text !== undefined)
 		element.textContent = text;
-	svg.appendChild(element);
+	parent.appendChild(element);
+	return element;
+}
+
+function add(tag, attributes, text) {
+	addTo(svg, tag, attributes, text);
 }
 
 // Places on the screen are numbered like the points of the bottom player: 12-1 are at the bottom, 13-24 at the top.
@@ -72,12 +77,17 @@ function drawPoints(player, targets) {
 	}
 }
 
+// The middle of a checker in a stack that grows from startY. Taller stacks do not grow on the screen.
+function checkerY(startY, direction, index) {
+	return startY + direction * (RADIUS + 1 + Math.min(index, MAX_VISIBLE - 1) * 2 * RADIUS);
+}
+
 // Draws a stack that grows from startY; direction is 1 for down and -1 for up.
 // If the stack is selected, its last checker is highlighted.
 function drawStack(player, count, x, startY, direction, isSelected) {
 	const visible = Math.min(count, MAX_VISIBLE);
 	for (let i = 0; i < visible; i++) {
-		const y = startY + direction * (RADIUS + 1 + i * 2 * RADIUS);
+		const y = checkerY(startY, direction, i);
 		const isLast = i === visible - 1;
 		add("circle", { class: `checker player${player} ${isLast && isSelected ? "selected" : ""}`, cx: x, cy: y, r: RADIUS });
 		add("circle", { class: `ring player${player}`, cx: x, cy: y, r: RADIUS - 7 });
@@ -109,6 +119,32 @@ function drawTray(player, count, isTarget) {
 	for (let i = 0; i < count; i++) {
 		const checkerY = player === bottomPlayer ? BOTTOM - 4 - (i + 1) * step : TOP + 4 + i * step;
 		add("rect", { class: `checker player${player}`, x: TRAY_X + 5, y: checkerY + 1, width: TRAY_WIDTH - 10, height: step - 2, rx: 4 });
+	}
+}
+
+// Where the checker number index of this point is on the screen, 0 is the first.
+function findChecker(player, point, index) {
+	const isBottom = player === bottomPlayer;
+	if (point === HIT)
+		return { x: BAR_X + BAR_WIDTH / 2, y: checkerY(MIDDLE + (isBottom ? -6 : 6), isBottom ? -1 : 1, index) };
+	if (point === FINISHED)
+		return { x: TRAY_X + TRAY_WIDTH / 2, y: isBottom ? BOTTOM - 12 - index * 16 : TOP + 12 + index * 16 };
+	const place = toPlace(player, point);
+	return { x: placeX(place), y: checkerY(isTop(place) ? TOP : BOTTOM, isTop(place) ? 1 : -1, index) };
+}
+
+// Arrows for the moves of a finished turn, from the place that a checker left to its new place.
+function drawMoves(turn) {
+	const marker = addTo(svg, "marker", { id: "arrowHead", viewBox: "0 0 10 10", refX: 6, refY: 5, markerWidth: 4, markerHeight: 4, orient: "auto" });
+	addTo(marker, "path", { class: "arrowHead", d: "M0,0 L10,5 L0,10 z" });
+
+	const count = [...turn.before[turn.player]]; // changes with every move
+	for (const [from, to] of turn.moves) {
+		count[from]--;
+		const start = findChecker(turn.player, from, count[from]);
+		const end = findChecker(turn.player, to, count[to]);
+		count[to]++;
+		add("line", { class: "arrow", x1: start.x, y1: start.y, x2: end.x, y2: end.y, "marker-end": "url(#arrowHead)" });
 	}
 }
 

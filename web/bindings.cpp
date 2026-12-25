@@ -11,5 +11,6 @@ EMSCRIPTEN_BINDINGS(backgammon) {
 		.function("undo", &WebGame::undo)
 		.function("endTurn", &WebGame::endTurn)
 		.function("chooseComputerTurn", &WebGame::chooseComputerTurn)
-		.function("getState", &WebGame::getState);
+		.function("getState", &WebGame::getState)
+		.function("getHistory", &WebGame::getHistory);
 }

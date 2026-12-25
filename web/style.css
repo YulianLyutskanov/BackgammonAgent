@@ -14,6 +14,7 @@
 	--black-edge: #808080;
 	--accent: #a9523b;
 	--highlight: #ffc933;
+	--grid: #d5cfc4;
 }
 
 * {
@@ -29,6 +30,7 @@ body {
 
 /* The board takes the whole height of the window, the buttons are beside it. */
 main {
+	--side: 210px; /* the place for the buttons */
 	min-height: 100vh;
 	padding: 16px;
 	display: flex;
@@ -38,7 +40,7 @@ main {
 }
 
 aside {
-	width: 210px;
+	width: var(--side);
 	display: grid;
 	gap: 28px;
 }
@@ -153,6 +155,54 @@ input {
 	accent-color: var(--accent);
 }
 
+/* After the game: the board stays, the buttons for playing give their place to the evaluation. */
+main.review {
+	--side: 420px;
+}
+
+.review h1, .review .player, .review #turn, main:not(.review) #review {
+	display: none;
+}
+
+#review {
+	display: grid;
+	gap: 8px;
+}
+
+h2, h3, #review p {
+	margin: 0;
+}
+
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.1rem; margin-top: 10px; }
+
+#turnText { min-height: 3em; line-height: 1.5; } /* always two lines, so the buttons never jump */
+
+.pair, .review nav {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+}
+
+.total, .note {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.total strong { margin-left: auto; font-size: 1.3rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+.note .chip { width: 14px; height: 14px; }
+
+#chart { width: 100%; touch-action: none; cursor: pointer; }
+#chart text { fill: var(--muted); font-size: 12px; }
+.grid { stroke: var(--grid); }
+.axis { stroke: var(--muted); }
+.value { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.scale { text-anchor: end; }
+.turnNumber { text-anchor: middle; }
+.marker { fill: var(--accent); stroke: var(--page); stroke-width: 2; }
+
 .chip {
 	width: 20px;
 	height: 20px;
@@ -173,8 +223,8 @@ input {
 
 /* The board */
 #board {
-	/* 1.36 is width / height of the board, 276px is the place for the buttons. */
-	width: min(100vw - 276px, (100vh - 32px) * 1.36);
+	/* 1.36 is width / height of the board, 66px are the gaps around it. */
+	width: min(100vw - var(--side) - 66px, (100vh - 32px) * 1.36);
 }
 
 /* On a narrow screen the buttons go under the board. */
@@ -201,6 +251,8 @@ input {
 .checker.player1, .die.player1 { fill: var(--black); stroke: var(--black-edge); }
 .checker.selected { stroke: var(--highlight); stroke-width: 4; }
 .used { opacity: 0.35; }
+.arrow { stroke: var(--highlight); stroke-width: 5; stroke-linecap: round; }
+.arrowHead { fill: var(--highlight); }
 .area { fill: transparent; }
 .ring { fill: none; stroke-width: 1.5; }
 .ring.player0 { stroke: var(--white-edge); }

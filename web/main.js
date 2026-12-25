@@ -45,7 +45,11 @@ function draw() {
 	const isOver = state.winner !== null;
 	const isRolled = state.dice.length > 0;
 	const isLocked = isOver || isComputerTurn(state);
-	drawBoard(state, selected);
+	page.classList.toggle("review", isOver); // shows the evaluation in place of the buttons for playing
+	if (isOver)
+		drawReview();
+	else
+		drawBoard(state, selected);
 	statusText.textContent = describe(state);
 	for (let player = 0; player < 2; player++) {
 		document.getElementById("player" + player).classList.toggle("current", !isOver && player === state.currentPlayer);
@@ -116,7 +120,7 @@ endTurnButton.addEventListener("click", () => act(endTurn));
 
 // Space presses whichever of "Roll dice" and "End turn" is shown. If it is disabled, nothing happens.
 document.addEventListener("keydown", event => {
-	if (event.code !== "Space" || newGameDialog.open)
+	if (event.code !== "Space" || document.querySelector("dialog[open]"))
 		return;
 	event.preventDefault(); // otherwise Space would press the last clicked button, for example Undo
 	if (!event.repeat)
@@ -144,6 +148,7 @@ function askForNewGame() {
 function startGame(newComputer, first) {
 	computer = newComputer;
 	gameNumber++;
+	reviewedTurn = Infinity; // after the game its last turn is shown first
 	if (computer !== null && bottomPlayer === computer.player)
 		flip(); // the person sits at the bottom
 	act(() => newGame(first === "random" ? Math.floor(Math.random() * 2) : Number(first)));

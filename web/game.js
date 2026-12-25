@@ -20,6 +20,11 @@ function getState() {
 	return JSON.parse(game.getState());
 }
 
+// The finished turns, see WebGame::getHistory.
+function getHistory() {
+	return JSON.parse(game.getHistory());
+}
+
 function roll() {
 	game.roll();
 }

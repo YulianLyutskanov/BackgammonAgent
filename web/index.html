@@ -20,6 +20,22 @@
 				<button id="undo">Undo</button>
 			</nav>
 			<section class="player" id="player0"><span class="chip player0"></span><span id="name0">White</span></section>
+			<section id="review">
+				<h2 id="resultTitle"></h2>
+				<h3>Total of the dice</h3>
+				<p class="total"><span class="chip player0"></span><span id="resultName0"></span><strong id="diceTotal0"></strong></p>
+				<p class="total"><span class="chip player1"></span><span id="resultName1"></span><strong id="diceTotal1"></strong></p>
+				<p class="note">A double counts four times, because it is played four times.</p>
+				<h3>Evaluation after every turn</h3>
+				<p class="note"><span class="chip player0"></span>White is ahead</p>
+				<svg id="chart" role="img" aria-label="Evaluation after every turn"></svg>
+				<p class="note"><span class="chip player1"></span>Black is ahead</p>
+				<p id="turnText" aria-live="polite"></p>
+				<div class="pair">
+					<button id="previousTurn">Previous turn</button>
+					<button id="nextTurn">Next turn</button>
+				</div>
+			</section>
 			<nav>
 				<button id="flip">Flip board</button>
 				<button id="newGame">New game</button>
@@ -54,6 +70,8 @@
 	<script src="engine.js"></script>
 	<script src="game.js"></script>
 	<script src="board.js"></script>
+	<script src="chart.js"></script>
+	<script src="review.js"></script>
 	<script src="main.js"></script>
 </body>
 </html>

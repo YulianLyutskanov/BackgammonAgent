@@ -12,11 +12,21 @@ class WebGame {
 	struct Step {
 		Position position;
 		std::vector<uint8_t> diceLeft;
+		int from = 0; // the move that led here, 0 at the start of the turn
+		int to = 0;
+	};
+
+	// A finished turn, so that the game can be seen again after its end.
+	struct PlayedTurn {
+		uint8_t player;
+		std::vector<Step> steps; // the first has the board before the turn and all dice, the last has the board after it
+		double value;            // the board after it by the manual weights, positive is good for player 0
 	};
 
 	Game game;
 	std::mt19937 rng;
 	std::vector<Step> steps; // the first is the start of the turn, the last is on the screen
+	std::vector<PlayedTurn> history;
 
 	void startTurn();
 	bool canBecomeLegalTurn(const Step& step) const;
@@ -39,4 +49,8 @@ public:
 
 	const Position& getPosition() const; // with the moves of the unfinished turn
 	std::string getState() const;        // JSON
+
+	// The finished turns as JSON: [{"player":0,"dice":[5,1],"moves":[[13,8],[6,5]],"before":...,"after":...,"value":1}].
+	// before and after are the checkers of both players, like in getState. A double has four dice.
+	std::string getHistory() const;
 };

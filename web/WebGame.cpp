@@ -77,6 +77,8 @@ bool WebGame::move(int from, int to) {
 	for (uint8_t die : dice) {
 		Step next;
 		if (from >= 1 && from <= HIT_INDEX && destination(from, die) == to && tryMove(steps.back(), from, die, next)) {
+			next.from = from;
+			next.to = to;
 			steps.push_back(next);
 			if (next.position.hasWon(game.getCurrentPlayer()))
 				endTurn(); // nothing is left to think about
@@ -98,8 +100,11 @@ bool WebGame::canEndTurn() const {
 }
 
 bool WebGame::endTurn() {
+	uint8_t player = game.getCurrentPlayer();
 	if (!game.play(steps.back().position))
 		return false;
+	double value = WeightedEvaluator(MANUAL_WEIGHTS).evaluate(game.getPosition(), player);
+	history.push_back({ player, steps, player == 0 ? value : -value });
 	startTurn();
 	return true;
 }
@@ -117,6 +122,12 @@ static string toJson(const vector<int>& numbers) {
 
 static string toJson(bool value) {
 	return value ? "true" : "false";
+}
+
+// The checkers of both players.
+static string checkersToJson(const Position& position) {
+	const uint8_t (&board)[2][26] = position.checkers;
+	return "[" + toJson(vector<int>(board[0], board[0] + 26)) + "," + toJson(vector<int>(board[1], board[1] + 26)) + "]";
 }
 
 string WebGame::chooseComputerTurn(int depth) {
@@ -145,9 +156,8 @@ string WebGame::getState() const {
 		}
 	}
 
-	const uint8_t (&board)[2][26] = now.position.checkers;
 	const vector<uint8_t>& dice = steps.front().diceLeft;
-	return "{\"checkers\":[" + toJson(vector<int>(board[0], board[0] + 26)) + "," + toJson(vector<int>(board[1], board[1] + 26)) + "]"
+	return "{\"checkers\":" + checkersToJson(now.position)
 		+ ",\"currentPlayer\":" + to_string(game.getCurrentPlayer())
 		+ ",\"dice\":" + toJson(vector<int>(dice.begin(), dice.end()))
 		+ ",\"diceLeft\":" + toJson(vector<int>(now.diceLeft.begin(), now.diceLeft.end()))
@@ -156,4 +166,21 @@ string WebGame::getState() const {
 		+ ",\"canEndTurn\":" + toJson(canEndTurn())
 		+ ",\"winner\":" + (game.isOver() ? to_string(game.getWinner()) : "null")
 		+ ",\"isGammon\":" + toJson(game.isGammonWin()) + "}";
+}
+
+string WebGame::getHistory() const {
+	string turns;
+	for (const PlayedTurn& turn : history) {
+		const vector<uint8_t>& dice = turn.steps.front().diceLeft;
+		string moves;
+		for (size_t i = 1; i < turn.steps.size(); i++)
+			moves += (moves.empty() ? "" : ",") + toJson({ turn.steps[i].from, turn.steps[i].to });
+		turns += (turns.empty() ? "" : ",") + ("{\"player\":" + to_string(turn.player))
+			+ ",\"dice\":" + toJson(vector<int>(dice.begin(), dice.end()))
+			+ ",\"moves\":[" + moves + "]"
+			+ ",\"before\":" + checkersToJson(turn.steps.front().position)
+			+ ",\"after\":" + checkersToJson(turn.steps.back().position)
+			+ ",\"value\":" + to_string(turn.value) + "}";
+	}
+	return "[" + turns + "]";
 }
