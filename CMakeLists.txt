@@ -15,7 +15,7 @@ add_library(core core/Position.cpp core/Game.cpp)
 find_package(Threads REQUIRED) # winRate plays its games on several threads
 add_library(ai
 	ai/evaluation/PositionFeatures.cpp ai/evaluation/WeightedEvaluator.cpp ai/evaluation/BetaEvaluator.cpp
-	ai/players/ExpectiminimaxPlayer.cpp ai/players/RandomPlayer.cpp
+	ai/players/ExpectiminimaxPlayer.cpp ai/players/OutsidePlayer.cpp ai/players/RandomPlayer.cpp
 	ai/games/playGame.cpp ai/games/winRate.cpp)
 target_link_libraries(ai core Threads::Threads)
 
@@ -26,6 +26,8 @@ add_executable(train_ga apps/train_ga.cpp)
 target_link_libraries(train_ga genetic)
 add_executable(tournament apps/tournament.cpp)
 target_link_libraries(tournament ai)
+add_executable(play_outside apps/play_outside.cpp)
+target_link_libraries(play_outside ai)
 
 enable_testing()
 add_executable(PositionTests tests/PositionTests.cpp)

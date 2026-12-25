@@ -70,6 +70,16 @@ build/tournament genetic 2 alpha 2 1000 0 results/h1_genetic_vs_manual.csv
 
 Всяка двойка партии е с едни и същи зарове, като играчите си разменят страните. Първият seed трябва да е такъв, че заровете да не са ползвани в обучението.
 
+## Срещу Open Sage
+[Open Sage](https://github.com/markbgsage/bgsage) е една от най-силните безплатни програми за табла. Нашата програма хвърля заровете и пази правилата, а Sage само избира един от позволените ходове. Нужен е Python от 3.10 до 3.14:
+
+```
+pip install bgsage==3.4.20261222
+python ml/play_sage.py 2 3ply 1000 840000000 results/open_sage/beta2_vs_sage_3ply.csv
+```
+
+Аргументите са дълбочина на Beta Yuli, ниво на Sage, брой партии, първи seed и файл за резултата. Брои се само победата, без марс и без куб.
+
 ## Игра в браузъра
 Правилата са само в C++. [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) ги компилира до WebAssembly, който браузърът изпълнява:
 
