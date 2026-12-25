@@ -1,6 +1,5 @@
 // Connects the buttons and the clicks on the board with the game.
 
-const PAUSE = 1000; // milliseconds between the steps of the computer, so that people can follow
 const COLORS = ["White", "Black"];
 const COMPUTER_NAMES = ["Random player", "Alpha Yuli, depth 1", "Alpha Yuli, depth 2"]; // by depth
 
@@ -11,7 +10,7 @@ const endTurnButton = document.getElementById("endTurn");
 const newGameDialog = document.getElementById("newGameDialog");
 const newGameForm = newGameDialog.querySelector("form");
 
-let computer = null; // { player, depth }: which side it plays and how far it looks, or null for two people
+let computer = null; // { player, depth, pause }: its side, how far it looks and the milliseconds between its steps; null for two people
 let selected = null; // the point of the chosen checker
 let gameNumber = 0;  // tells a computer turn that its game was replaced by a new one
 
@@ -75,7 +74,7 @@ function act(action) {
 // Shows the turn step by step. Stops if a new game starts in the meantime.
 async function playComputerTurn() {
 	const number = gameNumber;
-	const pause = () => new Promise(resolve => setTimeout(resolve, PAUSE));
+	const pause = () => new Promise(resolve => setTimeout(resolve, computer.pause));
 
 	roll();
 	draw();
@@ -159,11 +158,14 @@ document.getElementById("newGame").addEventListener("click", askForNewGame);
 // The choices in the dialog.
 function getChosenComputer() {
 	const opponent = newGameForm.opponent.value; // "person" or the depth of the computer
-	return opponent === "person" ? null : { player: Number(newGameForm.computer.value), depth: Number(opponent) };
+	if (opponent === "person")
+		return null;
+	return { player: Number(newGameForm.computer.value), depth: Number(opponent), pause: Number(newGameForm.speed.value) };
 }
 
 newGameForm.addEventListener("change", () => {
 	document.getElementById("computerColor").hidden = getChosenComputer() === null;
+	document.getElementById("computerSpeed").hidden = getChosenComputer() === null;
 	for (let player = 0; player < 2; player++) {
 		document.getElementById("firstName" + player).textContent = getName(player, getChosenComputer());
 	}
