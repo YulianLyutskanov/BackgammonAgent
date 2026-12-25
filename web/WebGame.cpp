@@ -1,5 +1,6 @@
 #include "WebGame.h"
-#include "../ai/evaluation/WeightedEvaluator.h"
+#include "../ai/evaluation/BetaEvaluator.h"
+#include "../ai/evaluation/betaWeights.h"
 #include "../ai/evaluation/manualWeights.h"
 #include "../ai/players/ExpectiminimaxPlayer.h"
 #include "../ai/players/RandomPlayer.h"
@@ -140,13 +141,18 @@ static string checkersToJson(const Position& position) {
 	return "[" + toJson(vector<int>(board[0], board[0] + 26)) + "," + toJson(vector<int>(board[1], board[1] + 26)) + "]";
 }
 
-string WebGame::chooseComputerTurn(int depth) {
+string WebGame::chooseComputerTurn(const string& computer, int depth) {
 	if (!game.isRolled())
 		return "[]";
-	RandomPlayer random(rng);
-	WeightedEvaluator evaluator(MANUAL_WEIGHTS);
-	ExpectiminimaxPlayer agent(evaluator, depth);
-	Turn turn = depth == 0 ? random.chooseTurn(game) : agent.chooseTurn(game);
+	WeightedEvaluator alphaEvaluator(MANUAL_WEIGHTS);
+	BetaEvaluator betaEvaluator(BETA_WEIGHTS);
+	Turn turn;
+	if (computer == "random")
+		turn = RandomPlayer(rng).chooseTurn(game);
+	else if (computer == "alpha")
+		turn = ExpectiminimaxPlayer(alphaEvaluator, depth).chooseTurn(game);
+	else if (computer == "beta")
+		turn = ExpectiminimaxPlayer(betaEvaluator, depth).chooseTurn(game);
 	string moves;
 	for (int i = 0; i < turn.moveCount; i++) {
 		const Move& move = turn.moves[i];

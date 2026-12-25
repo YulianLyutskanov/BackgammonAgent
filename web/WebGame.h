@@ -44,9 +44,9 @@ public:
 	bool endTurn();
 
 	// Chooses a turn for the current player. Returns its moves as JSON, for example [[24,18],[13,8]].
-	// depth is how many turns the computer looks at (see ExpectiminimaxPlayer), 0 means that it plays randomly.
+	// The computer is "random", "alpha" or "beta". depth is how many turns the last two look at (see ExpectiminimaxPlayer).
 	// It does not play them: the page passes them to move() one by one, so that people can follow.
-	std::string chooseComputerTurn(int depth);
+	std::string chooseComputerTurn(const std::string& computer, int depth);
 
 	// A separate game that stands before the last finished turn, with the same dice. This one does not change.
 	// The person can show there what they would have played.

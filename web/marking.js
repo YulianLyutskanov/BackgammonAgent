@@ -56,7 +56,7 @@ function stopMarking() {
 
 function saveMark() {
 	endTurn(); // of the copy
-	const mark = { time: new Date().toISOString(), depth: computer.depth, reason: reasonInput.value.trim(), computerTurn: markedTurn, myTurn: getHistory()[0] };
+	const mark = { time: new Date().toISOString(), computer: computer.name, depth: computer.depth, reason: reasonInput.value.trim(), computerTurn: markedTurn, myTurn: getHistory()[0] };
 	localStorage.setItem(STORAGE_NAME, JSON.stringify([...loadMarks(), mark]));
 	stopMarking();
 }

@@ -4,7 +4,7 @@
 
 Агентът играе табла с търсене *expectiminimax*. Въпросът е коя оценка на позицията го прави най-силен: с ръчно избрани тегла, с тегла от генетичен алгоритъм или научена от партии срещу себе си.
 
-**Състояние:** готови са правилата, воденето на партия и агентът с ръчно избрани тегла, всички с тестове. В браузъра може да се играе за двама, срещу случаен играч или срещу агента (Alpha Yuli) с дълбочина на търсене 1 или 2. Генетичният алгоритъм намери тегла, които печелят 51,0% от 1000 партии срещу ръчните. Това не стига, за да са по-силни: нужни са над 53,1%. Има и втора оценка с повече признаци (Beta Yuli). Предстоят сравнението ѝ с първата и научената оценка.
+**Състояние:** готови са правилата, воденето на партия и агентът с ръчно избрани тегла, всички с тестове. В браузъра може да се играе за двама, срещу случаен играч или срещу агента (Alpha Yuli или Beta Yuli) с дълбочина на търсене 1 или 2. Генетичният алгоритъм намери тегла, които печелят 51,0% от 1000 партии срещу ръчните. Това не стига, за да са по-силни: нужни са над 53,1%. Има и втора оценка с повече признаци (Beta Yuli). Предстоят сравнението ѝ с първата и научената оценка.
 
 ## Компилиране и тестове
 Нужни са CMake 3.20+ и `g++` с C++17. На Windows с MinGW:
@@ -62,7 +62,7 @@ build/tournament genetic 2 alpha 2 1000 0 results/h1_genetic_vs_manual.csv
 Правилата са само в C++. [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) ги компилира до WebAssembly, който браузърът изпълнява:
 
 ```
-em++ -std=c++17 -O3 -lembind -sSINGLE_FILE -sMODULARIZE -sEXPORT_NAME=createEngine -sENVIRONMENT=web core/Position.cpp core/Game.cpp ai/evaluation/PositionFeatures.cpp ai/evaluation/WeightedEvaluator.cpp ai/players/ExpectiminimaxPlayer.cpp ai/players/RandomPlayer.cpp web/WebGame.cpp web/bindings.cpp -o web/engine.js
+em++ -std=c++17 -O3 -lembind -sSINGLE_FILE -sMODULARIZE -sEXPORT_NAME=createEngine -sENVIRONMENT=web core/Position.cpp core/Game.cpp ai/evaluation/PositionFeatures.cpp ai/evaluation/WeightedEvaluator.cpp ai/evaluation/BetaEvaluator.cpp ai/players/ExpectiminimaxPlayer.cpp ai/players/RandomPlayer.cpp web/WebGame.cpp web/bindings.cpp -o web/engine.js
 ```
 
 После се отваря `web/index.html`. Сървър не е нужен.
