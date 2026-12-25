@@ -136,6 +136,37 @@ void testHistoryOfSkippedTurn() {
 	check(hasInHistory(game, "\"moves\":[],\"before\":" + write(closed) + ",\"after\":" + write(closed)), "history: a skipped turn has no moves and the same board");
 }
 
+// The person tries another turn in the copy, and the real game with its unfinished turn stays the same.
+void testCopyBeforeLastTurn() {
+	for (int player = 0; player < 2; player++) {
+		WebGame game(player, 1);
+		game.setDice(3, 1);
+		game.move(24, 21);
+		game.move(24, 23);
+		game.endTurn();
+		game.setDice(6, 5);
+		game.move(24, 18);
+		string stateBefore = game.getState(), historyBefore = game.getHistory();
+
+		WebGame copy = game.copyBeforeLastTurn();
+		check(copy.getPosition() == Position::startingPosition() && has(copy, "\"currentPlayer\":" + to_string(player)) && has(copy, "\"dice\":[3,1]"), "copy: the board, the player and the dice before the turn of player " + to_string(player));
+		check(copy.move(8, 5) && copy.move(6, 5) && copy.endTurn() && hasInHistory(copy, "\"moves\":[[8,5],[6,5]]"), "copy: another turn of player " + to_string(player));
+		check(game.getState() == stateBefore && game.getHistory() == historyBefore, "copy: the real game did not change, player " + to_string(player));
+	}
+}
+
+void testCopyBeforeDouble() {
+	WebGame game(1, 1, board({{20, 4}}, {{24, 15}}));
+	game.setDice(5, 3); // the first roll of a game is never a double
+	game.move(24, 19);
+	game.move(24, 21);
+	game.endTurn();
+	game.setDice(2, 2);
+	for (int from = 20; from > 12; from -= 2)
+		game.move(from, from - 2);
+	check(game.endTurn() && has(game.copyBeforeLastTurn(), "\"diceLeft\":[2,2,2,2]"), "copy: a double has four dice again");
+}
+
 // Plays with whatever the page would offer, always the first or always the last offered move.
 bool playsToTheEnd(int seed, bool first) {
 	WebGame game(seed % 2, seed);
@@ -213,6 +244,8 @@ int main() {
 	testHistoryAtTheEnd();
 	testHistoryOfDouble();
 	testHistoryOfSkippedTurn();
+	testCopyBeforeLastTurn();
+	testCopyBeforeDouble();
 	testWholeGames();
 	testComputerDepth();
 	testComputerGames(0, 50);

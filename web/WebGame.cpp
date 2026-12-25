@@ -18,7 +18,7 @@ static bool isLegalTurn(const Game& game, const Position& position) {
 	return false;
 }
 
-WebGame::WebGame(int firstPlayer, unsigned seed, const Position& start) : game(firstPlayer, start), rng(seed) {
+WebGame::WebGame(int firstPlayer, unsigned seed, const Position& start) : game(firstPlayer, start), gameBeforeLastTurn(game), rng(seed) {
 	startTurn();
 }
 
@@ -101,12 +101,22 @@ bool WebGame::canEndTurn() const {
 
 bool WebGame::endTurn() {
 	uint8_t player = game.getCurrentPlayer();
+	Game before = game;
 	if (!game.play(steps.back().position))
 		return false;
+	gameBeforeLastTurn = before;
 	double value = WeightedEvaluator(MANUAL_WEIGHTS).evaluate(game.getPosition(), player);
 	history.push_back({ player, steps, player == 0 ? value : -value });
 	startTurn();
 	return true;
+}
+
+WebGame WebGame::copyBeforeLastTurn() const {
+	WebGame copy = *this;
+	copy.game = gameBeforeLastTurn;
+	copy.history.clear();
+	copy.startTurn();
+	return copy;
 }
 
 const Position& WebGame::getPosition() const {

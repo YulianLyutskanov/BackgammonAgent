@@ -160,6 +160,21 @@ input {
 	accent-color: var(--accent);
 }
 
+/* While the person shows a better move than the computer's. */
+#marking {
+	display: grid;
+	gap: 10px;
+}
+
+#reason {
+	width: 100%;
+	height: auto;
+	padding: 10px 12px;
+	border: 1px solid var(--muted);
+	border-radius: 8px;
+	font: inherit;
+}
+
 /* After the game: the board stays, the buttons for playing give their place to the evaluation. */
 main.review {
 	--side: 420px;
@@ -188,6 +203,8 @@ h3 { font-size: 1.1rem; margin-top: 10px; }
 	grid-template-columns: 1fr 1fr;
 	gap: 10px;
 }
+
+.review #downloadMarks { grid-column: 1 / -1; }
 
 .total, .note {
 	display: flex;

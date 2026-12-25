@@ -18,6 +18,12 @@
 				<button id="roll" class="main">Roll dice</button>
 				<button id="endTurn" class="main">End turn</button>
 				<button id="undo">Undo</button>
+				<button id="mark">Suspicious move</button>
+				<div id="marking">
+					<input id="reason" type="text" placeholder="Why? (optional)" aria-label="Why is your move better?">
+					<button id="saveMark" class="main">Save my move</button>
+					<button id="cancelMark">Cancel</button>
+				</div>
 			</nav>
 			<section class="player" id="player0"><span class="chip player0"></span><span id="name0">White</span></section>
 			<section id="review">
@@ -39,6 +45,7 @@
 			<nav>
 				<button id="flip">Flip board</button>
 				<button id="newGame">New game</button>
+				<button id="downloadMarks" hidden></button>
 			</nav>
 		</aside>
 	</main>
@@ -78,6 +85,7 @@
 	<script src="board.js"></script>
 	<script src="chart.js"></script>
 	<script src="review.js"></script>
+	<script src="marking.js"></script>
 	<script src="main.js"></script>
 </body>
 </html>

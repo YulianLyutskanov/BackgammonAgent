@@ -3,6 +3,7 @@
 
 let engine;
 let game;
+let waitingGame = null; // the real game, while the person tries another turn in a copy
 
 async function loadEngine() {
 	engine = await createEngine();
@@ -44,4 +45,17 @@ function undo() {
 
 function endTurn() {
 	game.endTurn();
+}
+
+// From now on everything happens in a copy that stands before the last finished turn, with the same dice.
+function startCopy() {
+	waitingGame = game;
+	game = waitingGame.copyBeforeLastTurn();
+}
+
+// Throws the copy away. The real game continues exactly where it was.
+function returnToGame() {
+	game.delete();
+	game = waitingGame;
+	waitingGame = null;
 }

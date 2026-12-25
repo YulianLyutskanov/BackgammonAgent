@@ -43,3 +43,5 @@ em++ -std=c++17 -O3 -lembind -sSINGLE_FILE -sMODULARIZE -sEXPORT_NAME=createEngi
 ```
 
 После се отваря `web/index.html`. Сървър не е нужен.
+
+В игра срещу компютъра бутонът **Suspicious move** отбелязва последния му ход и позволява да покажете какво бихте изиграли на негово място. Отбелязаните ходове остават в браузъра и се свалят като файл с **Download marked moves**.

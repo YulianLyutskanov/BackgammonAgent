@@ -24,6 +24,7 @@ class WebGame {
 	};
 
 	Game game;
+	Game gameBeforeLastTurn; // with the dice of that turn
 	std::mt19937 rng;
 	std::vector<Step> steps; // the first is the start of the turn, the last is on the screen
 	std::vector<PlayedTurn> history;
@@ -46,6 +47,10 @@ public:
 	// depth is how many turns the computer looks at (see ExpectiminimaxPlayer), 0 means that it plays randomly.
 	// It does not play them: the page passes them to move() one by one, so that people can follow.
 	std::string chooseComputerTurn(int depth);
+
+	// A separate game that stands before the last finished turn, with the same dice. This one does not change.
+	// The person can show there what they would have played.
+	WebGame copyBeforeLastTurn() const;
 
 	const Position& getPosition() const; // with the moves of the unfinished turn
 	std::string getState() const;        // JSON

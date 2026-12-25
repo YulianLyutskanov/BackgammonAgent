@@ -23,10 +23,12 @@ function getName(player, computer) {
 }
 
 function isComputerTurn(state) {
-	return computer !== null && state.currentPlayer === computer.player && state.winner === null;
+	return computer !== null && !isMarking() && state.currentPlayer === computer.player && state.winner === null;
 }
 
 function describe(state) {
+	if (isMarking())
+		return isMarkReady(state) ? "Save your move" : "What would you play instead?";
 	if (state.winner !== null)
 		return `${getName(state.winner, computer)} wins${state.isGammon ? " with a gammon" : ""}!`;
 	const name = getName(state.currentPlayer, computer);
@@ -43,7 +45,7 @@ function describe(state) {
 
 function draw() {
 	const state = getState();
-	const isOver = state.winner !== null;
+	const isOver = state.winner !== null && !isMarking();
 	const isRolled = state.dice.length > 0;
 	const isLocked = isOver || isComputerTurn(state);
 	page.classList.toggle("review", isOver); // shows the evaluation in place of the buttons for playing
@@ -57,10 +59,11 @@ function draw() {
 		document.getElementById("name" + player).textContent = getName(player, computer);
 	}
 	undoButton.disabled = isLocked || !state.canUndo;
-	rollButton.hidden = isRolled;
+	rollButton.hidden = isRolled || isMarking();
 	rollButton.disabled = isLocked;
-	endTurnButton.hidden = !isRolled;
-	endTurnButton.disabled = isLocked || !state.canEndTurn;
+	endTurnButton.hidden = !isRolled || isMarking();
+	endTurnButton.disabled = isLocked || isMarking() || !state.canEndTurn;
+	drawMarking(state);
 }
 
 // Every action ends the same way: nothing is selected or clicked, the board is drawn, and the computer plays if it is its turn.
@@ -130,7 +133,7 @@ endTurnButton.addEventListener("click", () => act(endTurn));
 
 // Space presses whichever of "Roll dice" and "End turn" is shown. If it is disabled, nothing happens.
 document.addEventListener("keydown", event => {
-	if (event.code !== "Space" || document.querySelector("dialog[open]"))
+	if (event.code !== "Space" || event.target === reasonInput || document.querySelector("dialog[open]"))
 		return;
 	event.preventDefault(); // otherwise Space would press the last clicked button, for example Undo
 	if (!event.repeat)
@@ -156,6 +159,8 @@ function askForNewGame() {
 }
 
 function startGame(newComputer, first) {
+	if (isMarking())
+		stopMarking();
 	computer = newComputer;
 	gameNumber++;
 	reviewedTurn = Infinity; // after the game its last turn is shown first
