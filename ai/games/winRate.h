@@ -1,5 +1,5 @@
 #pragma once
-#include "Player.h"
+#include "../players/Player.h"
 
 // Plays many games between two players and returns the share won by the first one, from 0 to 1.
 // The games come in pairs with the same dice: in the second one the players change sides, so nobody gets better dice.

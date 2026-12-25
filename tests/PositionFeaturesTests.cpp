@@ -1,4 +1,4 @@
-#include "../ai/PositionFeatures.h"
+#include "../ai/evaluation/PositionFeatures.h"
 #include "TestHelpers.h"
 
 const vector<Stack> START = {{24, 2}, {13, 5}, {8, 3}, {6, 5}};

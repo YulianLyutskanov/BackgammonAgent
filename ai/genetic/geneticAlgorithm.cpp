@@ -1,8 +1,8 @@
 #include "geneticAlgorithm.h"
-#include "../ExpectiminimaxPlayer.h"
-#include "../WeightedEvaluator.h"
-#include "../manualWeights.h"
-#include "../winRate.h"
+#include "../evaluation/WeightedEvaluator.h"
+#include "../evaluation/manualWeights.h"
+#include "../games/winRate.h"
+#include "../players/ExpectiminimaxPlayer.h"
 #include <algorithm>
 #include <random>
 using namespace std;

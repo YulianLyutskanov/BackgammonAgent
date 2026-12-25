@@ -1,8 +1,8 @@
-#include "../ai/ExpectiminimaxPlayer.h"
-#include "../ai/RandomPlayer.h"
-#include "../ai/WeightedEvaluator.h"
-#include "../ai/manualWeights.h"
-#include "../ai/playGame.h"
+#include "../ai/evaluation/WeightedEvaluator.h"
+#include "../ai/evaluation/manualWeights.h"
+#include "../ai/games/playGame.h"
+#include "../ai/players/ExpectiminimaxPlayer.h"
+#include "../ai/players/RandomPlayer.h"
 #include "TestHelpers.h"
 #include <cmath>
 

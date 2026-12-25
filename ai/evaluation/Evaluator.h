@@ -1,5 +1,5 @@
 #pragma once
-#include "../core/Position.h"
+#include "../../core/Position.h"
 #include <cstdint>
 
 // Judges a board with one number. The search is always the same, only the evaluator changes in the experiments.

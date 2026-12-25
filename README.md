@@ -62,7 +62,7 @@ build/tournament genetic 2 alpha 2 1000 0 results/h1_genetic_vs_manual.csv
 Правилата са само в C++. [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) ги компилира до WebAssembly, който браузърът изпълнява:
 
 ```
-em++ -std=c++17 -O3 -lembind -sSINGLE_FILE -sMODULARIZE -sEXPORT_NAME=createEngine -sENVIRONMENT=web core/Position.cpp core/Game.cpp ai/PositionFeatures.cpp ai/WeightedEvaluator.cpp ai/ExpectiminimaxPlayer.cpp ai/RandomPlayer.cpp web/WebGame.cpp web/bindings.cpp -o web/engine.js
+em++ -std=c++17 -O3 -lembind -sSINGLE_FILE -sMODULARIZE -sEXPORT_NAME=createEngine -sENVIRONMENT=web core/Position.cpp core/Game.cpp ai/evaluation/PositionFeatures.cpp ai/evaluation/WeightedEvaluator.cpp ai/players/ExpectiminimaxPlayer.cpp ai/players/RandomPlayer.cpp web/WebGame.cpp web/bindings.cpp -o web/engine.js
 ```
 
 После се отваря `web/index.html`. Сървър не е нужен.

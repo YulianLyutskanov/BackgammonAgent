@@ -1,5 +1,5 @@
 #pragma once
-#include "Evaluator.h"
+#include "../evaluation/Evaluator.h"
 #include "Player.h"
 #include <cstdint>
 #include <vector>

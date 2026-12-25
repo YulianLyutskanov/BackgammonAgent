@@ -1,5 +1,5 @@
-#include "../ai/WeightedEvaluator.h"
-#include "../ai/manualWeights.h"
+#include "../ai/evaluation/WeightedEvaluator.h"
+#include "../ai/evaluation/manualWeights.h"
 #include "TestHelpers.h"
 
 // Checks the board for player 0 and then the same board with the sides exchanged for player 1.

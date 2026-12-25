@@ -1,8 +1,8 @@
 #include "WebGame.h"
-#include "../ai/ExpectiminimaxPlayer.h"
-#include "../ai/RandomPlayer.h"
-#include "../ai/WeightedEvaluator.h"
-#include "../ai/manualWeights.h"
+#include "../ai/evaluation/WeightedEvaluator.h"
+#include "../ai/evaluation/manualWeights.h"
+#include "../ai/players/ExpectiminimaxPlayer.h"
+#include "../ai/players/RandomPlayer.h"
 #include <algorithm>
 using namespace std;
 

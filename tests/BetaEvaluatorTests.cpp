@@ -1,6 +1,6 @@
-#include "../ai/BetaEvaluator.h"
-#include "../ai/betaWeights.h"
-#include "../ai/manualWeights.h"
+#include "../ai/evaluation/BetaEvaluator.h"
+#include "../ai/evaluation/betaWeights.h"
+#include "../ai/evaluation/manualWeights.h"
 #include "TestHelpers.h"
 #include <cmath>
 

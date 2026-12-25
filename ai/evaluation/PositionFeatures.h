@@ -1,5 +1,5 @@
 #pragma once
-#include "../core/Position.h"
+#include "../../core/Position.h"
 #include <cstdint>
 #include <vector>
 

@@ -1,5 +1,5 @@
-#include "../ai/RandomPlayer.h"
-#include "../ai/playGame.h"
+#include "../ai/games/playGame.h"
+#include "../ai/players/RandomPlayer.h"
 #include "TestHelpers.h"
 #include <stdexcept>
 

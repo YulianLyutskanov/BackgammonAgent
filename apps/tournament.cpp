@@ -1,9 +1,9 @@
-#include "../ai/BetaEvaluator.h"
-#include "../ai/ExpectiminimaxPlayer.h"
-#include "../ai/betaWeights.h"
+#include "../ai/evaluation/BetaEvaluator.h"
+#include "../ai/evaluation/betaWeights.h"
+#include "../ai/evaluation/manualWeights.h"
+#include "../ai/games/winRate.h"
 #include "../ai/genetic/geneticWeights.h"
-#include "../ai/manualWeights.h"
-#include "../ai/winRate.h"
+#include "../ai/players/ExpectiminimaxPlayer.h"
 #include <cmath>
 #include <fstream>
 #include <iostream>
